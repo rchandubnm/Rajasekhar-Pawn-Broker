@@ -1,0 +1,4053 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rajasekhar Pawn Brokers — Pro Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --c-bg: #f0f4ff;
+            --c-surface: #ffffff;
+            --c-border: #e2e8f0;
+            --c-navy: #0c1a3a;
+            --c-blue: #1d4ed8;
+            --c-blue-lt: #3b82f6;
+            --c-blue-xlt: #dbeafe;
+            --c-gold: #d97706;
+            --c-gold-lt: #fef3c7;
+            --c-green: #059669;
+            --c-green-lt: #d1fae5;
+            --c-red: #dc2626;
+            --c-red-lt: #fee2e2;
+            --c-orange: #ea580c;
+            --c-orange-lt: #ffedd5;
+            --c-purple: #7c3aed;
+            --c-text: #0f172a;
+            --c-muted: #64748b;
+            --c-faint: #94a3b8;
+            --sb-w: 268px;
+            --r: 14px;
+            --sh: 0 1px 3px rgba(0, 0, 0, .07), 0 4px 16px rgba(0, 0, 0, .06);
+            --sh-lg: 0 8px 32px rgba(0, 0, 0, .12);
+            --tr: all .22s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--c-bg);
+            color: var(--c-text);
+            min-height: 100vh;
+            overflow-x: hidden
+        }
+
+        code,
+        pre,
+        input[type="number"] {
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--c-border);
+            border-radius: 10px
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: var(--sb-w);
+            background: var(--c-navy);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 30px rgba(0, 0, 0, .3);
+            z-index: 900;
+            overflow: hidden;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 15% 5%, rgba(29, 78, 216, .5) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 95%, rgba(217, 119, 6, .18) 0%, transparent 50%);
+            pointer-events: none
+        }
+
+        .sb-brand {
+            padding: 22px 18px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, .07);
+            position: relative;
+            flex-shrink: 0
+        }
+
+        .sb-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 4px
+        }
+
+        .sb-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #f59e0b, #b45309);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, .45);
+            font-size: 22px
+        }
+
+        .sb-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.25;
+            letter-spacing: -.1px
+        }
+
+        .sb-sub {
+            font-size: 10.5px;
+            color: rgba(255, 255, 255, .4);
+            margin-top: 2px;
+            font-weight: 400
+        }
+
+        .sb-clock {
+            margin: 14px 18px;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 10px;
+            text-align: center;
+            flex-shrink: 0
+        }
+
+        .sb-clock-time {
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .sb-clock-date {
+            font-size: 10.5px;
+            color: rgba(255, 255, 255, .5);
+            margin-top: 3px
+        }
+
+        .sb-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 10px
+        }
+
+        .sb-section {
+            font-size: 9.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, .28);
+            padding: 14px 8px 6px
+        }
+
+        .nav-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 11px 12px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, .7);
+            font-family: 'Sora', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--tr);
+            margin-bottom: 2px;
+            text-align: left
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, .1);
+            color: #fff;
+            transform: translateX(3px)
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(90deg, rgba(29, 78, 216, .7), rgba(29, 78, 216, .4));
+            color: #fff;
+            font-weight: 700;
+            box-shadow: 0 2px 12px rgba(29, 78, 216, .3)
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--c-red);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 20px;
+            min-width: 20px;
+            text-align: center
+        }
+
+        .sb-footer {
+            padding: 12px 18px;
+            border-top: 1px solid rgba(255, 255, 255, .07);
+            flex-shrink: 0
+        }
+
+        .sb-version {
+            font-size: 10px;
+            color: rgba(255, 255, 255, .25);
+            text-align: center
+        }
+
+        /* ── MAIN ── */
+        .main {
+            margin-left: var(--sb-w);
+            min-height: 100vh
+        }
+
+        /* ── TOP BAR ── */
+        .topbar {
+            background: rgba(255, 255, 255, .85);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--c-border);
+            padding: 0 28px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 800;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .topbar-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--c-text)
+        }
+
+        .topbar-sub {
+            font-size: 12px;
+            color: var(--c-muted);
+            margin-top: 1px
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .topbar-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--tr);
+            border: 1.5px solid transparent
+        }
+
+        .topbar-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .1)
+        }
+
+        .badge-alert {
+            background: var(--c-red-lt);
+            color: var(--c-red);
+            border-color: rgba(220, 38, 38, .2)
+        }
+
+        .badge-warn {
+            background: var(--c-orange-lt);
+            color: var(--c-orange);
+            border-color: rgba(234, 88, 12, .2)
+        }
+
+        .badge-ok {
+            background: var(--c-green-lt);
+            color: var(--c-green);
+            border-color: rgba(5, 150, 105, .2)
+        }
+
+        /* ── PAGE CONTENT ── */
+        .page {
+            display: none;
+            padding: 28px;
+            animation: pgIn .35s ease
+        }
+
+        .page.active {
+            display: block
+        }
+
+        @keyframes pgIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .ph {
+            margin-bottom: 26px
+        }
+
+        .ph h2 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--c-text)
+        }
+
+        .ph p {
+            font-size: 13px;
+            color: var(--c-muted);
+            margin-top: 4px
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--c-surface);
+            border-radius: var(--r);
+            box-shadow: var(--sh);
+            border: 1px solid var(--c-border);
+            overflow: hidden
+        }
+
+        .card-head {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--c-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .card-head h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--c-text)
+        }
+
+        .card-body {
+            padding: 22px
+        }
+
+        /* ── STAT CARDS ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px
+        }
+
+        .stat-card {
+            background: var(--c-surface);
+            border-radius: var(--r);
+            padding: 22px 20px;
+            border: 1px solid var(--c-border);
+            box-shadow: var(--sh);
+            transition: var(--tr);
+            cursor: default;
+            position: relative;
+            overflow: hidden
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent, var(--c-blue));
+            border-radius: var(--r) var(--r) 0 0
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--sh-lg)
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--accent-lt, var(--c-blue-xlt));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 14px
+        }
+
+        .stat-val {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--c-text);
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--c-muted);
+            margin-top: 4px;
+            font-weight: 500
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: var(--c-faint);
+            margin-top: 3px
+        }
+
+        /* ── BUTTONS ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 9px;
+            border: none;
+            font-family: 'Sora', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--tr);
+            white-space: nowrap
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .12)
+        }
+
+        .btn:active {
+            transform: translateY(0)
+        }
+
+        .btn-primary {
+            background: var(--c-blue);
+            color: #fff
+        }
+
+        .btn-primary:hover {
+            background: #1e40af;
+            box-shadow: 0 4px 14px rgba(29, 78, 216, .35)
+        }
+
+        .btn-gold {
+            background: var(--c-gold);
+            color: #fff
+        }
+
+        .btn-gold:hover {
+            background: #b45309;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, .35)
+        }
+
+        .btn-green {
+            background: var(--c-green);
+            color: #fff
+        }
+
+        .btn-green:hover {
+            background: #047857;
+            box-shadow: 0 4px 14px rgba(5, 150, 105, .35)
+        }
+
+        .btn-red {
+            background: var(--c-red);
+            color: #fff
+        }
+
+        .btn-red:hover {
+            background: #b91c1c;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, .35)
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--c-muted);
+            border: 1.5px solid var(--c-border)
+        }
+
+        .btn-ghost:hover {
+            background: var(--c-bg);
+            color: var(--c-text);
+            border-color: var(--c-blue-lt)
+        }
+
+        .btn-sm {
+            padding: 6px 13px;
+            font-size: 12px;
+            border-radius: 7px
+        }
+
+        .btn-icon {
+            padding: 7px;
+            min-width: 34px;
+            justify-content: center
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: #fff
+        }
+
+        .btn-whatsapp:hover {
+            background: #128C7E;
+            box-shadow: 0 4px 14px rgba(37, 211, 102, .35)
+        }
+
+        .btn-mail {
+            background: #ea4335;
+            color: #fff
+        }
+
+        .btn-mail:hover {
+            background: #c5221f
+        }
+
+        /* ── FORMS ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--c-text);
+            text-transform: uppercase;
+            letter-spacing: .5px
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 10px 13px;
+            border: 1.5px solid var(--c-border);
+            border-radius: 9px;
+            font-family: 'Sora', sans-serif;
+            font-size: 13.5px;
+            color: var(--c-text);
+            background: var(--c-surface);
+            transition: var(--tr);
+            outline: none
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--c-blue-lt);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .12)
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px
+        }
+
+        .form-hint {
+            font-size: 11px;
+            color: var(--c-faint)
+        }
+
+        /* ── TABLES ── */
+        .tbl-wrap {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px
+        }
+
+        thead tr {
+            background: linear-gradient(90deg, #f8fafc, #f1f5f9)
+        }
+
+        thead th {
+            padding: 11px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--c-muted);
+            white-space: nowrap;
+            border-bottom: 1.5px solid var(--c-border)
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #f1f5f9;
+            transition: var(--tr)
+        }
+
+        tbody tr:hover {
+            background: #f8faff;
+            transform: scale(1.001)
+        }
+
+        tbody td {
+            padding: 11px 14px;
+            vertical-align: middle
+        }
+
+        .tbl-empty {
+            text-align: center;
+            padding: 40px;
+            color: var(--c-faint);
+            font-size: 13px
+        }
+
+        /* ── BADGES ── */
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700
+        }
+
+        .pill-active {
+            background: var(--c-green-lt);
+            color: var(--c-green)
+        }
+
+        .pill-closed {
+            background: #f1f5f9;
+            color: var(--c-muted)
+        }
+
+        .pill-overdue {
+            background: var(--c-red-lt);
+            color: var(--c-red)
+        }
+
+        .pill-warn {
+            background: var(--c-orange-lt);
+            color: var(--c-orange)
+        }
+
+        .pill-gold {
+            background: var(--c-gold-lt);
+            color: var(--c-gold)
+        }
+
+        .pill-blue {
+            background: var(--c-blue-xlt);
+            color: var(--c-blue)
+        }
+
+        /* ── TABS ── */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            padding: 4px;
+            background: var(--c-bg);
+            border-radius: 10px;
+            margin-bottom: 22px;
+            flex-wrap: wrap
+        }
+
+        .tab {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            font-family: 'Sora', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--c-muted);
+            cursor: pointer;
+            transition: var(--tr)
+        }
+
+        .tab.active {
+            background: var(--c-surface);
+            color: var(--c-blue);
+            box-shadow: var(--sh)
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--c-text);
+            background: rgba(255, 255, 255, .6)
+        }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .45);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            animation: moverIn .2s ease
+        }
+
+        @keyframes moverIn {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .modal {
+            background: var(--c-surface);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+            animation: mboxIn .25s cubic-bezier(.34, 1.56, .64, 1)
+        }
+
+        @keyframes mboxIn {
+            from {
+                transform: scale(.9) translateY(20px)
+            }
+
+            to {
+                transform: scale(1) translateY(0)
+            }
+        }
+
+        .modal-head {
+            padding: 22px 24px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .modal-head h3 {
+            font-size: 18px;
+            font-weight: 800
+        }
+
+        .modal-close {
+            background: var(--c-bg);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: var(--tr);
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .modal-close:hover {
+            background: var(--c-red-lt);
+            color: var(--c-red)
+        }
+
+        .modal-body {
+            padding: 22px 24px 24px
+        }
+
+        /* ── ALERT TOAST ── */
+        .toast-zone {
+            position: fixed;
+            top: 76px;
+            right: 20px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none
+        }
+
+        .toast {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 13px 17px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+            pointer-events: auto;
+            min-width: 280px;
+            max-width: 380px;
+            animation: toastIn .3s cubic-bezier(.34, 1.56, .64, 1);
+            font-size: 13px;
+            font-weight: 500
+        }
+
+        @keyframes toastIn {
+            from {
+                transform: translateX(100px);
+                opacity: 0
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1
+            }
+        }
+
+        @keyframes toastOut {
+            to {
+                transform: translateX(100px);
+                opacity: 0
+            }
+        }
+
+        .toast-success {
+            background: var(--c-green-lt);
+            color: #064e3b;
+            border: 1px solid rgba(5, 150, 105, .25)
+        }
+
+        .toast-error {
+            background: var(--c-red-lt);
+            color: #7f1d1d;
+            border: 1px solid rgba(220, 38, 38, .25)
+        }
+
+        .toast-warning {
+            background: var(--c-orange-lt);
+            color: #7c2d12;
+            border: 1px solid rgba(234, 88, 12, .25)
+        }
+
+        .toast-info {
+            background: var(--c-blue-xlt);
+            color: #1e3a8a;
+            border: 1px solid rgba(59, 130, 246, .25)
+        }
+
+        .toast-icon {
+            font-size: 18px;
+            flex-shrink: 0
+        }
+
+        .toast-msg {
+            flex: 1
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            opacity: .5;
+            font-size: 16px;
+            margin-left: 4px;
+            transition: opacity .2s
+        }
+
+        .toast-close:hover {
+            opacity: 1
+        }
+
+        /* ── NOTIFICATION BANNER ── */
+        .alert-banner {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 20px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            border: 1.5px solid transparent;
+            animation: pgIn .3s ease
+        }
+
+        .alert-banner-err {
+            background: var(--c-red-lt);
+            border-color: rgba(220, 38, 38, .3);
+            color: #7f1d1d
+        }
+
+        .alert-banner-warn {
+            background: var(--c-orange-lt);
+            border-color: rgba(234, 88, 12, .3);
+            color: #7c2d12
+        }
+
+        .alert-banner-info {
+            background: var(--c-blue-xlt);
+            border-color: rgba(59, 130, 246, .3);
+            color: #1e3a8a
+        }
+
+        .alert-banner-icon {
+            font-size: 22px
+        }
+
+        .alert-banner-text strong {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 2px
+        }
+
+        .alert-banner-text span {
+            font-size: 12.5px;
+            opacity: .85
+        }
+
+        /* ── SEARCH BOX ── */
+        .search-box {
+            position: relative
+        }
+
+        .search-box input {
+            padding-left: 38px;
+            min-width: 220px
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            pointer-events: none
+        }
+
+        /* ── PROGRESS BAR ── */
+        .progress-bar {
+            height: 6px;
+            background: var(--c-border);
+            border-radius: 10px;
+            overflow: hidden
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: var(--c-blue);
+            transition: width .5s ease
+        }
+
+        /* ── RECEIPT PRINT ── */
+        @media print {
+            .no-print {
+                display: none !important
+            }
+
+            .sidebar,
+            .topbar {
+                display: none !important
+            }
+
+            .main {
+                margin-left: 0 !important
+            }
+
+            .receipt-area {
+                background: #fff !important;
+                color: #000 !important
+            }
+        }
+
+        .receipt-print {
+            font-family: 'Courier New', monospace;
+            background: #fff;
+            color: #000;
+            max-width: 380px;
+            margin: 0 auto;
+            padding: 24px;
+            border: 2px dashed #333;
+            font-size: 12px;
+            line-height: 1.7
+        }
+
+        .receipt-print h2 {
+            text-align: center;
+            font-size: 16px;
+            margin-bottom: 4px
+        }
+
+        .receipt-print .receipt-hr {
+            border: none;
+            border-top: 1px dashed #333;
+            margin: 8px 0
+        }
+
+        .receipt-print .receipt-row {
+            display: flex;
+            justify-content: space-between
+        }
+
+        /* ── GOLD RATE TICKER ── */
+        .rate-ticker {
+            background: linear-gradient(90deg, var(--c-gold-lt), #fffbeb);
+            border: 1.5px solid rgba(217, 119, 6, .3);
+            border-radius: 10px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            font-size: 13px
+        }
+
+        .rate-ticker span {
+            font-weight: 700;
+            color: var(--c-gold);
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        /* ── ITEM TABLE INSIDE LOAN FORM ── */
+        .items-list {
+            background: var(--c-bg);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 8px
+        }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 1fr 80px 70px 80px auto;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px
+        }
+
+        .item-row input,
+        .item-row select {
+            padding: 7px 10px;
+            border: 1.5px solid var(--c-border);
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-family: 'Sora', sans-serif;
+            background: #fff;
+            outline: none;
+            transition: var(--tr)
+        }
+
+        .item-row input:focus,
+        .item-row select:focus {
+            border-color: var(--c-blue-lt);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .1)
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .5
+            }
+        }
+
+        .animate-pulse {
+            animation: pulse 2s infinite
+        }
+
+        /* ── OVERDUE HIGHLIGHT ── */
+        tbody tr.row-overdue {
+            background: #fff5f5
+        }
+
+        tbody tr.row-warn {
+            background: #fffbf0
+        }
+
+        tbody tr.row-overdue:hover {
+            background: #fee2e2
+        }
+
+        tbody tr.row-warn:hover {
+            background: #fef3c7
+        }
+
+        /* ── SECTION DIVIDER ── */
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0
+        }
+
+        .section-divider span {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--c-muted);
+            white-space: nowrap
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--c-border)
+        }
+
+        /* ── GRID HELPERS ── */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px
+        }
+
+        @media(max-width:900px) {
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr
+            }
+        }
+
+        /* ── LOAN CARD ── */
+        .loan-card {
+            border: 1.5px solid var(--c-border);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 14px;
+            transition: var(--tr);
+            background: var(--c-surface)
+        }
+
+        .loan-card:hover {
+            border-color: var(--c-blue-lt);
+            box-shadow: 0 4px 20px rgba(29, 78, 216, .1);
+            transform: translateY(-2px)
+        }
+
+        .loan-card.overdue {
+            border-color: rgba(220, 38, 38, .4);
+            background: #fffafa
+        }
+
+        .loan-card.expiring {
+            border-color: rgba(234, 88, 12, .4);
+            background: #fffbf0
+        }
+
+        /* ── NOTIF DOTS ── */
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0
+        }
+
+        .dot-red {
+            background: var(--c-red);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, .2)
+        }
+
+        .dot-orange {
+            background: var(--c-orange);
+            box-shadow: 0 0 0 3px rgba(234, 88, 12, .2)
+        }
+
+        .dot-green {
+            background: var(--c-green);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, .2)
+        }
+
+        .dot-blue {
+            background: var(--c-blue);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, .2)
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOAST ZONE -->
+    <div class="toast-zone" id="toastZone"></div>
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+        <div class="sb-brand">
+            <div class="sb-logo">
+                <div class="sb-icon">💍</div>
+                <div>
+                    <div class="sb-title">Rajasekhar Pawn Brokers</div>
+                    <div class="sb-sub">Professional Management System</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sb-clock">
+            <div class="sb-clock-time" id="clockTime">00:00:00</div>
+            <div class="sb-clock-date" id="clockDate">—</div>
+        </div>
+
+        <div class="sb-nav">
+            <div class="sb-section">Main</div>
+            <button class="nav-btn active" onclick="showPage('dashboard',this)">
+                <span class="nav-icon">🏠</span> Dashboard
+            </button>
+            <button class="nav-btn" onclick="showPage('customers',this)">
+                <span class="nav-icon">👥</span> Customers
+            </button>
+            <button class="nav-btn" onclick="showPage('loans',this)">
+                <span class="nav-icon">💰</span> Loans
+            </button>
+            <button class="nav-btn" onclick="showPage('payments',this)">
+                <span class="nav-icon">💳</span> Payments
+            </button>
+
+            <div class="sb-section">Alerts & Bills</div>
+            <button class="nav-btn" onclick="showPage('alerts',this)" id="nav-alerts">
+                <span class="nav-icon">🔔</span> Notifications
+                <span class="nav-badge" id="alert-badge" style="display:none">0</span>
+            </button>
+            <button class="nav-btn" onclick="showPage('billing',this)">
+                <span class="nav-icon">🧾</span> Bill Generator
+            </button>
+
+            <div class="sb-section">Reports</div>
+            <button class="nav-btn" onclick="showPage('reports',this)">
+                <span class="nav-icon">📊</span> Reports & Export
+            </button>
+            <button class="nav-btn" onclick="showPage('forfeitures',this)">
+                <span class="nav-icon">🔨</span> Forfeitures
+            </button>
+
+            <div class="sb-section">Tools</div>
+            <button class="nav-btn" onclick="showPage('calculator',this)">
+                <span class="nav-icon">🧮</span> Interest Calculator
+            </button>
+            <button class="nav-btn" onclick="showPage('goldrates',this)">
+                <span class="nav-icon">🪙</span> Gold Rates
+            </button>
+
+            <div class="sb-section">System</div>
+            <button class="nav-btn" onclick="showPage('settings',this)">
+                <span class="nav-icon">⚙️</span> Settings
+            </button>
+        </div>
+
+        <div class="sb-footer">
+            <div class="sb-version">v3.1 Pro · India · Live Rates · ₹</div>
+        </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- TOP BAR -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <div>
+                    <div class="topbar-title" id="topbar-title">Dashboard</div>
+                    <div class="topbar-sub" id="topbar-sub">Overview of your business</div>
+                </div>
+            </div>
+            <div class="topbar-right" id="topbar-right">
+                <div class="topbar-badge badge-ok" onclick="showPage('loans',document.querySelector('.nav-btn'))">
+                    <span>🟢</span><span id="tb-active">0 Active</span>
+                </div>
+                <div class="topbar-badge badge-warn"
+                    onclick="showPage('alerts',document.querySelectorAll('.nav-btn')[5])">
+                    <span>⚠️</span><span id="tb-expiring">0 Expiring</span>
+                </div>
+                <div class="topbar-badge badge-alert"
+                    onclick="showPage('alerts',document.querySelectorAll('.nav-btn')[5])">
+                    <span>🔴</span><span id="tb-overdue">0 Overdue</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- GOLD RATE TICKER -->
+        <div style="padding:0 28px;margin-top:16px">
+            <div class="rate-ticker" id="gold-ticker">
+                <span id="gold-ticker-dot" class="dot dot-orange animate-pulse"></span>
+                <span style="font-weight:700;color:var(--c-gold)">LIVE GOLD RATES — INDIA</span>
+                <span style="color:var(--c-muted)">|</span>
+                <span>🥇 24K:</span><span id="goldRate24" style="font-weight:800">₹ —</span>
+                <span style="color:var(--c-muted)">·</span>
+                <span>🥈 22K:</span><span id="goldRate22" style="font-weight:800">₹ —</span>
+                <span style="color:var(--c-muted)">·</span>
+                <span>⚪ 18K:</span><span id="goldRate18" style="font-weight:800">₹ —</span>
+                <span style="color:var(--c-muted)">·</span>
+                <span>🔘 Silver:</span><span id="silverRate" style="font-weight:800">₹ —</span>
+                <span id="gold-last-updated" style="margin-left:6px;font-size:10.5px;color:var(--c-faint)"></span>
+                <button onclick="fetchLiveGoldRates(true)" title="Refresh rates"
+                    style="margin-left:8px;background:transparent;border:1px solid var(--c-gold);color:var(--c-gold);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:11px;font-weight:700">↻
+                    Refresh</button>
+                <span id="gold-mode-tag"
+                    style="margin-left:6px;font-size:10px;padding:2px 7px;border-radius:10px;background:var(--c-green-lt);color:var(--c-green);font-weight:700">AUTO</span>
+            </div>
+        </div>
+
+        <!-- ═══ DASHBOARD ═══ -->
+        <section class="page active" id="page-dashboard">
+            <div class="ph">
+                <h2>Dashboard</h2>
+                <p>Real-time business overview</p>
+            </div>
+
+            <div class="stats-row" id="dash-stats"></div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head">
+                        <h3>🔔 Active Alerts</h3>
+                        <button class="btn btn-sm btn-ghost"
+                            onclick="showPage('alerts',document.querySelectorAll('.nav-btn')[5])">View All</button>
+                    </div>
+                    <div class="card-body" id="dash-alerts-list" style="max-height:320px;overflow-y:auto"></div>
+                </div>
+                <div class="card">
+                    <div class="card-head">
+                        <h3>📋 Recent Loans</h3>
+                    </div>
+                    <div class="tbl-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-recent-loans"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ CUSTOMERS ═══ -->
+        <section class="page" id="page-customers">
+            <div class="ph">
+                <h2>Customers</h2>
+                <p>Manage your customer database</p>
+            </div>
+
+            <div class="card" style="margin-bottom:22px">
+                <div class="card-head">
+                    <h3>➕ Add New Customer</h3>
+                    <button class="btn btn-ghost btn-sm" onclick="toggleSection('cust-form')">Toggle Form</button>
+                </div>
+                <div class="card-body" id="cust-form">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Full Name *</label><input id="c-name"
+                                placeholder="e.g. Ravi Kumar"></div>
+                        <div class="form-group"><label>Mobile *</label><input id="c-mobile" placeholder="+91 9876543210"
+                                maxlength="15"></div>
+                        <div class="form-group"><label>Email</label><input id="c-email" type="email"
+                                placeholder="email@example.com"></div>
+                        <div class="form-group"><label>Aadhaar / ID No.</label><input id="c-id"
+                                placeholder="Aadhaar or PAN"></div>
+                        <div class="form-group" style="grid-column:1/-1"><label>Address</label><textarea id="c-address"
+                                rows="2" placeholder="Full address"></textarea></div>
+                        <div class="form-group"><label>City</label><input id="c-city" placeholder="Hyderabad"></div>
+                        <div class="form-group"><label>State</label>
+                            <select id="c-state">
+                                <option value="">Select State</option>
+                                <option>Andhra Pradesh</option>
+                                <option>Arunachal Pradesh</option>
+                                <option>Assam</option>
+                                <option>Bihar</option>
+                                <option>Chhattisgarh</option>
+                                <option>Goa</option>
+                                <option>Gujarat</option>
+                                <option>Haryana</option>
+                                <option>Himachal Pradesh</option>
+                                <option>Jharkhand</option>
+                                <option>Karnataka</option>
+                                <option>Kerala</option>
+                                <option>Madhya Pradesh</option>
+                                <option>Maharashtra</option>
+                                <option>Manipur</option>
+                                <option>Meghalaya</option>
+                                <option>Mizoram</option>
+                                <option>Nagaland</option>
+                                <option>Odisha</option>
+                                <option>Punjab</option>
+                                <option>Rajasthan</option>
+                                <option>Sikkim</option>
+                                <option>Tamil Nadu</option>
+                                <option selected>Telangana</option>
+                                <option>Tripura</option>
+                                <option>Uttar Pradesh</option>
+                                <option>Uttarakhand</option>
+                                <option>West Bengal</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top:16px;display:flex;gap:10px">
+                        <button class="btn btn-primary" onclick="addCustomer()">💾 Save Customer</button>
+                        <button class="btn btn-ghost" onclick="clearCustForm()">✕ Clear</button>
+                    </div>
+                    <div id="cust-msg" style="margin-top:10px"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h3>👥 All Customers (<span id="cust-count">0</span>)</h3>
+                    <div style="display:flex;gap:10px;align-items:center">
+                        <div class="search-box"><input id="cust-search" placeholder="Search customers…"
+                                oninput="renderCustomers()"></div>
+                        <button class="btn btn-ghost btn-sm" onclick="exportCSV('customers')">📥 Export</button>
+                    </div>
+                </div>
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Mobile</th>
+                                <th>City</th>
+                                <th>State</th>
+                                <th>Loans</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cust-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ LOANS ═══ -->
+        <section class="page" id="page-loans">
+            <div class="ph">
+                <h2>Loans</h2>
+                <p>Manage all pawn loan transactions</p>
+            </div>
+
+            <div class="card" style="margin-bottom:22px">
+                <div class="card-head">
+                    <h3>➕ New Loan</h3>
+                    <button class="btn btn-ghost btn-sm" onclick="toggleSection('loan-form')">Toggle Form</button>
+                </div>
+                <div class="card-body" id="loan-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Customer *</label>
+                            <select id="l-cust">
+                                <option value="">— Select Customer —</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Loan Amount (₹) *</label>
+                            <input id="l-amount" type="number" min="0" placeholder="e.g. 50000">
+                        </div>
+                        <div class="form-group">
+                            <label>Interest Rate (% / month)</label>
+                            <div style="display:flex;gap:8px;align-items:center">
+                                <input id="l-rate" type="number" step="0.01" min="0" placeholder="1.50" style="flex:1">
+                                <div style="display:flex;gap:5px" id="rate-presets"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Start Date *</label>
+                            <input id="l-date" type="date">
+                        </div>
+                        <div class="form-group">
+                            <label>Loan Period (months)</label>
+                            <input id="l-period" type="number" min="1" value="12" placeholder="12">
+                        </div>
+                        <div class="form-group">
+                            <label>Notes / Remarks</label>
+                            <input id="l-notes" placeholder="Optional remarks">
+                        </div>
+                    </div>
+
+                    <div class="section-divider"><span>Pledged Items</span></div>
+                    <div class="items-list" id="items-list">
+                        <div class="item-row">
+                            <input placeholder="Item description (e.g. Gold Necklace)">
+                            <input type="number" placeholder="Weight" min="0">
+                            <select>
+                                <option value="g">grams</option>
+                                <option value="tola">tola</option>
+                                <option value="kg">kg</option>
+                            </select>
+                            <select>
+                                <option value="Gold 22K">Gold 22K</option>
+                                <option value="Gold 24K">Gold 24K</option>
+                                <option value="Silver">Silver</option>
+                                <option value="Diamond">Diamond</option>
+                                <option value="Platinum">Platinum</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <button class="btn btn-red btn-sm btn-icon" onclick="removeItemRow(this)">✕</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="addItemRow()">+ Add
+                        Item</button>
+
+                    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+                        <button class="btn btn-primary" onclick="addLoan()">💾 Create Loan</button>
+                        <button class="btn btn-ghost" onclick="clearLoanForm()">✕ Clear</button>
+                    </div>
+                    <div id="loan-msg" style="margin-top:10px"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h3>💼 All Loans (<span id="loan-count">0</span>)</h3>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                        <div class="search-box"><input id="loan-search" placeholder="Search loans…"
+                                oninput="renderLoans()"></div>
+                        <select id="loan-filter" onchange="renderLoans()"
+                            style="padding:8px 12px;border:1.5px solid var(--c-border);border-radius:9px;font-family:'Sora',sans-serif;font-size:13px">
+                            <option value="all">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="closed">Closed</option>
+                            <option value="overdue">Overdue</option>
+                            <option value="forfeited">Forfeited</option>
+                        </select>
+                        <button class="btn btn-ghost btn-sm" onclick="exportCSV('loans')">📥 Export</button>
+                    </div>
+                </div>
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Loan ID</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Rate</th>
+                                <th>Start Date</th>
+                                <th>Due Date</th>
+                                <th>Interest Due</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loan-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ PAYMENTS ═══ -->
+        <section class="page" id="page-payments">
+            <div class="ph">
+                <h2>Payments</h2>
+                <p>Record interest and principal payments</p>
+            </div>
+
+            <div class="card" style="margin-bottom:22px">
+                <div class="card-head">
+                    <h3>💳 Record Payment</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Loan ID *</label>
+                            <select id="p-loan">
+                                <option value="">— Select Loan —</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Type</label>
+                            <select id="p-type" onchange="updatePaymentCalc()">
+                                <option value="interest">Interest Only</option>
+                                <option value="principal">Principal Only</option>
+                                <option value="both">Interest + Principal (Close)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Amount (₹) *</label>
+                            <input id="p-amount" type="number" min="0" placeholder="0" oninput="updatePaymentCalc()">
+                        </div>
+                        <div class="form-group">
+                            <label>Discount (₹)</label>
+                            <input id="p-discount" type="number" min="0" value="0" oninput="updatePaymentCalc()">
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Date *</label>
+                            <input id="p-date" type="date">
+                        </div>
+                        <div class="form-group">
+                            <label>Mode</label>
+                            <select id="p-mode">
+                                <option value="Cash">Cash</option>
+                                <option value="UPI">UPI / BHIM</option>
+                                <option value="NEFT">NEFT / IMPS</option>
+                                <option value="Cheque">Cheque</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="grid-column:1/-1">
+                            <label>Notes</label>
+                            <input id="p-notes" placeholder="Optional payment notes">
+                        </div>
+                    </div>
+                    <div id="pay-calc-info"
+                        style="margin-top:14px;padding:12px 16px;background:var(--c-blue-xlt);border-radius:10px;font-size:13px;display:none">
+                    </div>
+                    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+                        <button class="btn btn-green" onclick="recordPayment()">✅ Record Payment</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearPayForm()">✕ Clear</button>
+                    </div>
+                    <div id="pay-msg" style="margin-top:10px"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h3>📋 Payment History (<span id="pay-count">0</span>)</h3>
+                    <button class="btn btn-ghost btn-sm" onclick="exportCSV('payments')">📥 Export</button>
+                </div>
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Loan ID</th>
+                                <th>Customer</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Mode</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pay-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ ALERTS ═══ -->
+        <section class="page" id="page-alerts">
+            <div class="ph">
+                <h2>🔔 Notifications & Alerts</h2>
+                <p>Overdue loans, expiring items, and monthly reminders</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('alerts','overdue',this)">🔴 Overdue</button>
+                <button class="tab" onclick="switchTab('alerts','expiring',this)">⚠️ Expiring Soon</button>
+                <button class="tab" onclick="switchTab('alerts','year',this)">📅 Near 1 Year</button>
+                <button class="tab" onclick="switchTab('alerts','monthly',this)">🔔 Monthly Due</button>
+            </div>
+
+            <div id="alerts-overdue"></div>
+            <div id="alerts-expiring" style="display:none"></div>
+            <div id="alerts-year" style="display:none"></div>
+            <div id="alerts-monthly" style="display:none"></div>
+        </section>
+
+        <!-- ═══ BILLING ═══ -->
+        <section class="page" id="page-billing">
+            <div class="ph">
+                <h2>🧾 Bill Generator</h2>
+                <p>Generate receipts and send via WhatsApp, Email, or SMS</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head">
+                        <h3>Generate Bill / Receipt</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid" style="grid-template-columns:1fr">
+                            <div class="form-group">
+                                <label>Select Loan</label>
+                                <select id="bill-loan" onchange="loadBillPreview()">
+                                    <option value="">— Select Loan —</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Bill Type</label>
+                                <select id="bill-type" onchange="loadBillPreview()">
+                                    <option value="receipt">Payment Receipt</option>
+                                    <option value="pledge">Pledge Certificate</option>
+                                    <option value="notice">Overdue Notice</option>
+                                    <option value="closure">Closure Receipt</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Bill Date</label>
+                                <input id="bill-date" type="date">
+                            </div>
+                        </div>
+                        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+                            <button class="btn btn-primary" onclick="generateBillPreview()">👁️ Preview</button>
+                            <button class="btn btn-ghost btn-sm" onclick="printReceipt()">🖨️ Print</button>
+                            <button class="btn btn-whatsapp" onclick="sendWhatsApp('bill')">📱 WhatsApp</button>
+                            <button class="btn btn-mail" onclick="sendEmail('bill')">📧 Email</button>
+                            <button class="btn btn-ghost btn-sm" onclick="sendSMS('bill')">💬 SMS</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>📄 Bill Preview</h3>
+                        </div>
+                        <div class="card-body" id="bill-preview-area" style="min-height:200px">
+                            <div style="text-align:center;color:var(--c-faint);padding:40px 0">Select a loan to preview
+                                the bill</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ REPORTS ═══ -->
+        <section class="page" id="page-reports">
+            <div class="ph">
+                <h2>📊 Reports & Export</h2>
+                <p>Business analytics and data export</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('reports','monthly',this)">Monthly Report</button>
+                <button class="tab" onclick="switchTab('reports','yearly',this)">Yearly Report</button>
+                <button class="tab" onclick="switchTab('reports','export',this)">Export Data</button>
+            </div>
+
+            <div id="reports-monthly">
+                <div class="card" style="margin-bottom:20px">
+                    <div class="card-head">
+                        <h3>Monthly Report</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                            <input type="month" id="rep-month"
+                                style="padding:9px 13px;border:1.5px solid var(--c-border);border-radius:9px;font-family:'Sora',sans-serif;font-size:13px">
+                            <button class="btn btn-primary" onclick="genMonthlyReport()">Generate</button>
+                        </div>
+                        <div id="monthly-report-out" style="margin-top:18px"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reports-yearly" style="display:none">
+                <div class="card" style="margin-bottom:20px">
+                    <div class="card-head">
+                        <h3>Yearly Report</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                            <input type="number" id="rep-year" placeholder="2024" min="2000" max="2100"
+                                style="padding:9px 13px;border:1.5px solid var(--c-border);border-radius:9px;font-family:'Sora',sans-serif;font-size:13px;width:120px">
+                            <button class="btn btn-primary" onclick="genYearlyReport()">Generate</button>
+                        </div>
+                        <div id="yearly-report-out" style="margin-top:18px"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reports-export" style="display:none">
+                <div class="card">
+                    <div class="card-head">
+                        <h3>Export / Import Data</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:flex;gap:12px;flex-wrap:wrap">
+                            <button class="btn btn-primary" onclick="exportCSV('loans')">📥 Loans CSV</button>
+                            <button class="btn btn-primary" onclick="exportCSV('customers')">📥 Customers CSV</button>
+                            <button class="btn btn-primary" onclick="exportCSV('payments')">📥 Payments CSV</button>
+                            <button class="btn btn-gold" onclick="exportJSON()">💾 Full Backup (JSON)</button>
+                            <button class="btn btn-ghost" onclick="importData()">📤 Import Backup</button>
+                            <button class="btn btn-red" onclick="clearAllData()">🗑️ Clear All Data</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ FORFEITURES ═══ -->
+        <section class="page" id="page-forfeitures">
+            <div class="ph">
+                <h2>🔨 Forfeitures</h2>
+                <p>Mark loans as forfeited and track item sales</p>
+            </div>
+
+            <div class="card" style="margin-bottom:22px">
+                <div class="card-head">
+                    <h3>Mark Loan as Forfeited</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Select Loan</label>
+                            <select id="forf-loan">
+                                <option value="">— Select Active Loan —</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Forfeiture Date</label>
+                            <input id="forf-date" type="date">
+                        </div>
+                        <div class="form-group">
+                            <label>Sale Price (₹)</label>
+                            <input id="forf-price" type="number" min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <input id="forf-notes" placeholder="Reason / remarks">
+                        </div>
+                    </div>
+                    <button class="btn btn-red" style="margin-top:14px" onclick="markForfeited()">🔨 Mark
+                        Forfeited</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h3>Forfeiture Records</h3>
+                </div>
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Loan ID</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Loan Amt</th>
+                                <th>Sale Price</th>
+                                <th>Date</th>
+                                <th>P/L</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forf-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ SETTINGS ═══ -->
+        <section class="page" id="page-settings">
+            <div class="ph">
+                <h2>⚙️ Settings</h2>
+                <p>Configure shop details and interest rate presets</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head">
+                        <h3>🏪 Shop Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid" style="grid-template-columns:1fr">
+                            <div class="form-group"><label>Shop Name</label><input id="s-name"
+                                    placeholder="Rajasekhar Pawn Brokers"></div>
+                            <div class="form-group"><label>Owner Name</label><input id="s-owner"
+                                    placeholder="Owner / Proprietor"></div>
+                            <div class="form-group"><label>Mobile / WhatsApp</label><input id="s-phone"
+                                    placeholder="+91 9876543210"></div>
+                            <div class="form-group"><label>Email</label><input id="s-email" type="email"
+                                    placeholder="shop@email.com"></div>
+                            <div class="form-group"><label>Address</label><textarea id="s-address" rows="2"></textarea>
+                            </div>
+                            <div class="form-group"><label>City</label><input id="s-city" placeholder="Hyderabad"></div>
+                            <div class="form-group"><label>GST Number</label><input id="s-gst" placeholder="36XXXXX">
+                            </div>
+                            <div class="form-group"><label>License Number</label><input id="s-license"
+                                    placeholder="Pawn broker license no."></div>
+                            <div class="form-group"><label>Gold Rate 22K (₹/g)</label><input id="s-gold22" type="number"
+                                    placeholder="6450"></div>
+                            <div class="form-group"><label>Gold Rate 24K (₹/g)</label><input id="s-gold24" type="number"
+                                    placeholder="7030"></div>
+                        </div>
+                        <button class="btn btn-primary" style="margin-top:16px" onclick="saveSettings()">💾 Save
+                            Settings</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <h3>📊 Interest Rate Presets</h3>
+                    </div>
+                    <div class="card-body">
+                        <p style="font-size:13px;color:var(--c-muted);margin-bottom:14px">These appear as quick-select
+                            buttons when creating loans.</p>
+                        <div id="preset-list"></div>
+                        <div style="margin-top:12px;display:flex;gap:8px">
+                            <button class="btn btn-ghost btn-sm" onclick="addPreset()">+ Add Preset</button>
+                            <button class="btn btn-primary btn-sm" onclick="saveSettings()">💾 Save</button>
+                        </div>
+                        <div class="section-divider" style="margin:20px 0"><span>Loan Settings</span></div>
+                        <div class="form-group"><label>Min Loan Period (months)</label><input id="s-minperiod"
+                                type="number" min="1" value="1"></div>
+                        <div class="form-group" style="margin-top:12px"><label>Overdue Threshold (days after
+                                due)</label><input id="s-overdue-days" type="number" min="1" value="0"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ INTEREST CALCULATOR ═══ -->
+        <section class="page" id="page-calculator">
+            <div class="ph">
+                <h2>🧮 Interest Calculator</h2>
+                <p>Detailed pawn loan interest breakdown with schedule</p>
+            </div>
+
+            <div class="grid-2" style="align-items:start">
+                <!-- INPUT PANEL -->
+                <div class="card">
+                    <div class="card-head">
+                        <h3>📥 Loan Parameters</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid" style="grid-template-columns:1fr">
+                            <div class="form-group">
+                                <label>Principal Amount (₹)</label>
+                                <input id="calc-principal" type="number" min="0" placeholder="e.g. 50000"
+                                    oninput="runCalc()">
+                            </div>
+                            <div class="form-group">
+                                <label>Interest Rate (% per month)</label>
+                                <div style="display:flex;gap:8px;align-items:center">
+                                    <input id="calc-rate" type="number" step="0.01" min="0" placeholder="1.50"
+                                        oninput="runCalc()" style="flex:1">
+                                    <div style="display:flex;gap:5px" id="calc-presets"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Loan Start Date</label>
+                                <input id="calc-start" type="date" oninput="runCalc()">
+                            </div>
+                            <div class="form-group">
+                                <label>Loan Period (months)</label>
+                                <input id="calc-period" type="number" min="1" value="12" oninput="runCalc()">
+                            </div>
+                            <div class="form-group">
+                                <label>Calculate Up To (optional)</label>
+                                <input id="calc-upTo" type="date" oninput="runCalc()"
+                                    placeholder="Leave blank for full period">
+                                <span class="form-hint">Leave blank to calculate for full period</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Calculation Method</label>
+                                <select id="calc-method" onchange="runCalc()">
+                                    <option value="simple">Simple Interest (Standard)</option>
+                                    <option value="compound">Compound Interest (Monthly)</option>
+                                    <option value="reducing">Reducing Balance</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Any Payments Made (₹)</label>
+                                <input id="calc-paid" type="number" min="0" value="0" placeholder="0"
+                                    oninput="runCalc()">
+                                <span class="form-hint">Interest already paid — reduces outstanding</span>
+                            </div>
+                        </div>
+                        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+                            <button class="btn btn-primary" onclick="runCalc()">🔢 Calculate</button>
+                            <button class="btn btn-gold" onclick="calcFromLoan()">📂 Load from Loan</button>
+                            <button class="btn btn-ghost btn-sm" onclick="clearCalc()">✕ Clear</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUMMARY OUTPUT -->
+                <div>
+                    <div class="card" style="margin-bottom:18px">
+                        <div class="card-head">
+                            <h3>📊 Summary Results</h3>
+                        </div>
+                        <div class="card-body" id="calc-summary">
+                            <div style="text-align:center;color:var(--c-faint);padding:30px 0">Enter loan details to see
+                                results</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>💡 Item Value Estimator</h3>
+                        </div>
+                        <div class="card-body">
+                            <p style="font-size:12.5px;color:var(--c-muted);margin-bottom:12px">Estimate item market
+                                value based on live gold rates</p>
+                            <div class="form-grid" style="grid-template-columns:1fr 1fr">
+                                <div class="form-group">
+                                    <label>Metal Type</label>
+                                    <select id="est-metal" onchange="estimateItemValue()">
+                                        <option value="gold24">Gold 24K</option>
+                                        <option value="gold22" selected>Gold 22K</option>
+                                        <option value="gold18">Gold 18K</option>
+                                        <option value="silver">Silver</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Weight (grams)</label>
+                                    <input id="est-weight" type="number" min="0" step="0.01" placeholder="10.5"
+                                        oninput="estimateItemValue()">
+                                </div>
+                            </div>
+                            <div id="est-result" style="margin-top:12px"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MONTHLY SCHEDULE TABLE -->
+            <div class="card" style="margin-top:22px" id="calc-schedule-card" style="display:none">
+                <div class="card-head">
+                    <h3>📅 Month-by-Month Schedule</h3>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn btn-ghost btn-sm" onclick="exportCalcSchedule()">📥 Export CSV</button>
+                        <button class="btn btn-whatsapp btn-sm" onclick="shareCalcWhatsApp()">📱 Share</button>
+                    </div>
+                </div>
+                <div class="tbl-wrap">
+                    <table id="calc-schedule-table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Date</th>
+                                <th>Opening Balance</th>
+                                <th>Interest (Month)</th>
+                                <th>Cumulative Interest</th>
+                                <th>Total Outstanding</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calc-schedule-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ GOLD RATES ═══ -->
+        <section class="page" id="page-goldrates">
+            <div class="ph">
+                <h2>🪙 Live Gold Rates — India</h2>
+                <p>Real-time market prices with manual override</p>
+            </div>
+
+            <!-- MODE TOGGLE -->
+            <div class="card" style="margin-bottom:22px">
+                <div class="card-head">
+                    <h3>⚙️ Rate Mode</h3>
+                    <div style="display:flex;gap:8px;align-items:center">
+                        <span id="gr-mode-label" style="font-size:12px;font-weight:700;color:var(--c-green)">AUTO — Live
+                            Market</span>
+                        <button class="btn btn-primary btn-sm" onclick="fetchLiveGoldRates(true)">↻ Refresh Now</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px">
+                        <label
+                            style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600">
+                            <input type="radio" name="gold-mode" value="auto" id="gm-auto"
+                                onchange="setGoldMode('auto')" checked>
+                            🤖 Auto (Live Market Fetch)
+                        </label>
+                        <label
+                            style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600">
+                            <input type="radio" name="gold-mode" value="manual" id="gm-manual"
+                                onchange="setGoldMode('manual')">
+                            ✍️ Manual Override
+                        </label>
+                    </div>
+
+                    <div id="manual-rate-form" style="display:none">
+                        <div class="alert-banner alert-banner-info" style="margin-bottom:16px">
+                            <span class="alert-banner-icon">ℹ️</span>
+                            <div class="alert-banner-text"><strong>Manual Mode Active</strong><span>Enter your own
+                                    rates. These will be used across the app instead of live prices.</span></div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Gold 24K (₹ per gram)</label>
+                                <input id="mr-gold24" type="number" placeholder="7030" oninput="updateManualRates()">
+                            </div>
+                            <div class="form-group">
+                                <label>Gold 22K (₹ per gram)</label>
+                                <input id="mr-gold22" type="number" placeholder="6450" oninput="updateManualRates()">
+                            </div>
+                            <div class="form-group">
+                                <label>Gold 18K (₹ per gram)</label>
+                                <input id="mr-gold18" type="number" placeholder="5270" oninput="updateManualRates()">
+                            </div>
+                            <div class="form-group">
+                                <label>Silver (₹ per gram)</label>
+                                <input id="mr-silver" type="number" placeholder="85" oninput="updateManualRates()">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" style="margin-top:14px" onclick="saveManualRates()">💾 Save
+                            Manual Rates</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LIVE RATE CARDS -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-bottom:24px"
+                id="gr-cards">
+                <div class="stat-card" style="--accent:#d97706;--accent-lt:#fef3c7">
+                    <div class="stat-icon">🥇</div>
+                    <div class="stat-val" id="gr-24k">₹ —</div>
+                    <div class="stat-label">Gold 24K / gram</div>
+                    <div class="stat-sub" id="gr-24k-tola">— / tola</div>
+                </div>
+                <div class="stat-card" style="--accent:#b45309;--accent-lt:#fef9c3">
+                    <div class="stat-icon">🥈</div>
+                    <div class="stat-val" id="gr-22k">₹ —</div>
+                    <div class="stat-label">Gold 22K / gram</div>
+                    <div class="stat-sub" id="gr-22k-tola">— / tola</div>
+                </div>
+                <div class="stat-card" style="--accent:#78716c;--accent-lt:#f5f5f4">
+                    <div class="stat-icon">🔘</div>
+                    <div class="stat-val" id="gr-18k">₹ —</div>
+                    <div class="stat-label">Gold 18K / gram</div>
+                    <div class="stat-sub" id="gr-18k-tola">— / tola</div>
+                </div>
+                <div class="stat-card" style="--accent:#64748b;--accent-lt:#f1f5f9">
+                    <div class="stat-icon">⚪</div>
+                    <div class="stat-val" id="gr-silver">₹ —</div>
+                    <div class="stat-label">Silver / gram</div>
+                    <div class="stat-sub" id="gr-silver-kg">— / kg</div>
+                </div>
+            </div>
+
+            <!-- CONVERSION TABLE -->
+            <div class="card">
+                <div class="card-head">
+                    <h3>⚖️ Quick Conversion Table</h3>
+                </div>
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Weight</th>
+                                <th>Gold 24K</th>
+                                <th>Gold 22K</th>
+                                <th>Gold 18K</th>
+                                <th>Silver</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gr-conv-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div style="margin-top:16px;font-size:11.5px;color:var(--c-faint);text-align:center" id="gr-disclaimer">
+                💡 Rates are approximate and fetched from public sources. Actual market rates may vary. Always verify
+                before finalizing loan amounts.
+            </div>
+        </section>
+
+    </main>
+
+    <!-- LOAN DETAIL MODAL -->
+    <div class="modal-overlay" id="modal-loan">
+        <div class="modal">
+            <div class="modal-head">
+                <h3 id="modal-loan-title">Loan Details</h3>
+                <button class="modal-close" onclick="closeModal('modal-loan')">✕</button>
+            </div>
+            <div class="modal-body" id="modal-loan-body"></div>
+        </div>
+    </div>
+
+    <!-- SEND ALERT MODAL -->
+    <div class="modal-overlay" id="modal-send">
+        <div class="modal">
+            <div class="modal-head">
+                <h3 id="modal-send-title">Send Notification</h3>
+                <button class="modal-close" onclick="closeModal('modal-send')">✕</button>
+            </div>
+            <div class="modal-body" id="modal-send-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════
+        // DATABASE
+        // ═══════════════════════════════════════════════════════
+        const DBKEY = 'rpb_pro_v3';
+        let DB = JSON.parse(localStorage.getItem(DBKEY) || 'null') || {
+            customers: [], loans: [], payments: [], forfeitures: [],
+            settings: {
+                shopName: 'Rajasekhar Pawn Brokers', shopOwner: 'Proprietor',
+                shopPhone: '', shopEmail: '', shopAddress: '', shopCity: 'Hyderabad',
+                shopGST: '', shopLicense: '', minPeriod: 1, overdueThreshold: 0,
+                gold22: 6450, gold24: 7030,
+                presets: [1.00, 1.50, 2.00]
+            },
+            loanCounter: 1000
+        };
+
+        function saveDB() {
+            localStorage.setItem(DBKEY, JSON.stringify(DB));
+            // Also export CSV silently on each save (background)
+            autoBackupCSV();
+        }
+
+        function autoBackupCSV() {
+            // Store as stringified CSV in localStorage as "backend" data
+            const ts = new Date().toISOString();
+            const loanRows = DB.loans.map(l => {
+                const c = DB.customers.find(x => x.id === l.customerId);
+                const items = (l.items || []).map(it => `${it.desc} ${it.weight}${it.unit} ${it.metal}`).join('; ');
+                return [l.id, c?.name || '', c?.mobile || '', l.amount, l.interestRate, l.startDate, l.period, l.status, items, l.notes || ''].map(v => `"${v}"`).join(',');
+            });
+            const loanCSV = ['Loan ID,Customer,Mobile,Amount,Rate,Start Date,Period,Status,Items,Notes', ...loanRows].join('\n');
+            localStorage.setItem('rpb_loans_csv', loanCSV);
+
+            const payRows = DB.payments.map(p => {
+                const l = DB.loans.find(x => x.id === p.loanId);
+                const c = l ? DB.customers.find(x => x.id === l.customerId) : null;
+                return [p.id, p.date, p.loanId, c?.name || '', p.type, p.amount, p.mode || 'Cash', p.notes || ''].map(v => `"${v}"`).join(',');
+            });
+            const payCSV = ['Payment ID,Date,Loan ID,Customer,Type,Amount,Mode,Notes', ...payRows].join('\n');
+            localStorage.setItem('rpb_payments_csv', payCSV);
+            localStorage.setItem('rpb_last_backup', ts);
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // CLOCK
+        // ═══════════════════════════════════════════════════════
+        function updateClock() {
+            const now = new Date();
+            const t = now.toLocaleTimeString('en-IN', { hour12: true });
+            const d = now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+            document.getElementById('clockTime').textContent = t;
+            document.getElementById('clockDate').textContent = d;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ═══════════════════════════════════════════════════════
+        // NAVIGATION
+        // ═══════════════════════════════════════════════════════
+        const pageTitles = {
+            dashboard: ['Dashboard', 'Real-time business overview'],
+            customers: ['Customers', 'Manage customer database'],
+            loans: ['Loans', 'Pawn loan management'],
+            payments: ['Payments', 'Record and track payments'],
+            alerts: ['Notifications', 'Overdue and expiry alerts'],
+            billing: ['Bill Generator', 'Create and send receipts'],
+            reports: ['Reports & Export', 'Business analytics'],
+            forfeitures: ['Forfeitures', 'Forfeited item records'],
+            calculator: ['Interest Calculator', 'Detailed interest breakdown & schedule'],
+            goldrates: ['Live Gold Rates', 'Real-time India gold & silver prices'],
+            settings: ['Settings', 'Shop configuration']
+        };
+
+        function showPage(name, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            if (btn) btn.classList.add('active');
+            const [title, sub] = pageTitles[name] || [name, ''];
+            document.getElementById('topbar-title').textContent = title;
+            document.getElementById('topbar-sub').textContent = sub;
+            refreshPage(name);
+        }
+
+        function refreshPage(name) {
+            if (name === 'dashboard') renderDashboard();
+            if (name === 'customers') { renderCustomers(); loadCustomerSelect(); }
+            if (name === 'loans') { renderLoans(); loadCustomerSelect(); loadRatePresets(); }
+            if (name === 'payments') { renderPayments(); loadPayLoanSelect(); }
+            if (name === 'alerts') renderAlerts();
+            if (name === 'billing') { loadBillSelects(); }
+            if (name === 'forfeitures') { renderForfeitures(); loadForfSelect(); }
+            if (name === 'calculator') initCalc();
+            if (name === 'goldrates') { renderGoldRatePage(); }
+            if (name === 'settings') loadSettings();
+        }
+
+        function switchTab(section, tabName, btn) {
+            document.querySelectorAll(`#${section}-${tabName}`).forEach(() => { });
+            const allIds = {
+                alerts: ['overdue', 'expiring', 'year', 'monthly'],
+                reports: ['monthly', 'yearly', 'export']
+            };
+            allIds[section].forEach(id => {
+                const el = document.getElementById(section + '-' + id);
+                if (el) el.style.display = 'none';
+            });
+            const target = document.getElementById(section + '-' + tabName);
+            if (target) target.style.display = 'block';
+            const parent = btn.closest('.tabs');
+            parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            if (section === 'alerts') renderAlertTab(tabName);
+            if (section === 'reports' && tabName === 'monthly') genMonthlyReport();
+        }
+
+        function toggleSection(id) {
+            const el = document.getElementById(id);
+            el.style.display = el.style.display === 'none' ? '' : 'none';
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // TOAST NOTIFICATIONS
+        // ═══════════════════════════════════════════════════════
+        function toast(msg, type = 'info') {
+            const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+            const zone = document.getElementById('toastZone');
+            const el = document.createElement('div');
+            el.className = `toast toast-${type}`;
+            el.innerHTML = `<span class="toast-icon">${icons[type] || 'ℹ️'}</span><span class="toast-msg">${msg}</span><button class="toast-close" onclick="this.parentElement.remove()">✕</button>`;
+            zone.appendChild(el);
+            setTimeout(() => { el.style.animation = 'toastOut .3s forwards'; setTimeout(() => el.remove(), 300); }, 4000);
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // HELPERS
+        // ═══════════════════════════════════════════════════════
+        const fmt = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        const fmtD = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+        const today = () => new Date().toISOString().split('T')[0];
+
+        function daysBetween(a, b) {
+            return Math.floor((new Date(b) - new Date(a)) / 86400000);
+        }
+
+        function calcInterestDue(loan) {
+            const start = new Date(loan.startDate);
+            const now = new Date();
+            const months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+            const totalInterest = loan.amount * (loan.interestRate / 100) * Math.max(1, months);
+            const paid = DB.payments.filter(p => p.loanId === loan.id && (p.type === 'interest' || p.type === 'both'))
+                .reduce((s, p) => s + (p.interestPart || p.amount || 0), 0);
+            return Math.max(0, totalInterest - paid);
+        }
+
+        function getDueDate(loan) {
+            const d = new Date(loan.startDate);
+            d.setMonth(d.getMonth() + (loan.period || 12));
+            return d.toISOString().split('T')[0];
+        }
+
+        function getLoanStatus(loan) {
+            if (loan.status === 'closed' || loan.status === 'forfeited') return loan.status;
+            const due = getDueDate(loan);
+            const diff = daysBetween(today(), due);
+            if (diff < 0) return 'overdue';
+            if (diff <= 30) return 'expiring';
+            return 'active';
+        }
+
+        function uid() {
+            return 'RPB' + (++DB.loanCounter);
+        }
+
+        function custUid() {
+            return 'C' + Date.now().toString(36).toUpperCase();
+        }
+
+        function payUid() {
+            return 'P' + Date.now().toString(36).toUpperCase();
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // DASHBOARD
+        // ═══════════════════════════════════════════════════════
+        function renderDashboard() {
+            const activeLoans = DB.loans.filter(l => getLoanStatus(l) === 'active' || getLoanStatus(l) === 'expiring');
+            const overdueLoans = DB.loans.filter(l => getLoanStatus(l) === 'overdue');
+            const expiringLoans = DB.loans.filter(l => getLoanStatus(l) === 'expiring');
+            const closedLoans = DB.loans.filter(l => l.status === 'closed');
+            const totalLent = DB.loans.filter(l => l.status !== 'forfeited').reduce((s, l) => s + l.amount, 0);
+            const monthlyInterest = DB.payments
+                .filter(p => p.date && p.date.startsWith(new Date().toISOString().slice(0, 7)))
+                .reduce((s, p) => s + (p.interestPart || 0), 0);
+
+            // Update topbar
+            document.getElementById('tb-active').textContent = activeLoans.length + ' Active';
+            document.getElementById('tb-expiring').textContent = expiringLoans.length + ' Expiring';
+            document.getElementById('tb-overdue').textContent = overdueLoans.length + ' Overdue';
+
+            // Alert badge
+            const alertCount = overdueLoans.length + expiringLoans.length;
+            const badge = document.getElementById('alert-badge');
+            badge.textContent = alertCount;
+            badge.style.display = alertCount ? 'inline-block' : 'none';
+
+            const stats = [
+                { icon: '💰', val: fmt(totalLent), label: 'Total Lent', sub: DB.loans.length + ' total loans', accent: 'var(--c-blue)', accentLt: 'var(--c-blue-xlt)' },
+                { icon: '📋', val: activeLoans.length, label: 'Active Loans', sub: expiringLoans.length + ' expiring soon', accent: 'var(--c-green)', accentLt: 'var(--c-green-lt)' },
+                { icon: '🔴', val: overdueLoans.length, label: 'Overdue Loans', sub: 'Needs attention', accent: 'var(--c-red)', accentLt: 'var(--c-red-lt)' },
+                { icon: '👥', val: DB.customers.length, label: 'Total Customers', sub: closedLoans.length + ' closed loans', accent: 'var(--c-purple)', accentLt: '#ede9fe' },
+                { icon: '💳', val: fmt(monthlyInterest), label: "This Month's Interest", sub: 'Collections so far', accent: 'var(--c-gold)', accentLt: 'var(--c-gold-lt)' },
+            ];
+
+            document.getElementById('dash-stats').innerHTML = stats.map(s => `
+    <div class="stat-card" style="--accent:${s.accent};--accent-lt:${s.accentLt}">
+      <div class="stat-icon" style="font-size:22px">${s.icon}</div>
+      <div class="stat-val">${s.val}</div>
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-sub">${s.sub}</div>
+    </div>
+  `).join('');
+
+            // Recent loans
+            const recentLoans = [...DB.loans].sort((a, b) => new Date(b.startDate) - new Date(a.startDate)).slice(0, 8);
+            document.getElementById('dash-recent-loans').innerHTML = recentLoans.length ? recentLoans.map(l => {
+                const c = DB.customers.find(x => x.id === l.customerId);
+                const st = getLoanStatus(l);
+                return `<tr>
+      <td><code style="font-size:11px;color:var(--c-blue)">${l.id}</code></td>
+      <td>${c?.name || '—'}</td>
+      <td>${fmt(l.amount)}</td>
+      <td>${statusPill(st)}</td>
+    </tr>`;
+            }).join('') : '<tr><td colspan="4" class="tbl-empty">No loans yet</td></tr>';
+
+            // Dashboard alerts
+            const alertItems = [...overdueLoans.map(l => ({ l, type: 'overdue' })), ...expiringLoans.map(l => ({ l, type: 'expiring' }))].slice(0, 6);
+            document.getElementById('dash-alerts-list').innerHTML = alertItems.length ? alertItems.map(({ l, type }) => {
+                const c = DB.customers.find(x => x.id === l.customerId);
+                const due = getDueDate(l);
+                const diff = daysBetween(today(), due);
+                return `<div class="alert-banner ${type === 'overdue' ? 'alert-banner-err' : 'alert-banner-warn'}" style="cursor:pointer" onclick="viewLoan('${l.id}')">
+      <span class="alert-banner-icon">${type === 'overdue' ? '🔴' : '⚠️'}</span>
+      <div class="alert-banner-text">
+        <strong>${c?.name || 'Unknown'} — ${l.id}</strong>
+        <span>${type === 'overdue' ? 'Overdue by ' + Math.abs(diff) + ' days' : 'Expires in ' + diff + ' days'} · ${fmt(l.amount)} · ${fmt(calcInterestDue(l))} interest due</span>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:6px">
+        <button class="btn btn-whatsapp btn-sm" onclick="event.stopPropagation();quickWhatsApp('${l.id}')">📱</button>
+        <button class="btn btn-mail btn-sm" onclick="event.stopPropagation();quickEmail('${l.id}')">📧</button>
+      </div>
+    </div>`;
+            }).join('') : '<div style="text-align:center;padding:30px;color:var(--c-faint)">✅ No active alerts</div>';
+
+            // Update gold rates display — only if not live (live handled by applyGoldRates)
+            if (!goldRates.gold24) {
+                document.getElementById('goldRate22').textContent = '₹ ' + Number(DB.settings.gold22 || 6450).toLocaleString('en-IN') + '/g';
+                document.getElementById('goldRate24').textContent = '₹ ' + Number(DB.settings.gold24 || 7030).toLocaleString('en-IN') + '/g';
+            }
+        }
+
+        function statusPill(st) {
+            const map = {
+                active: '<span class="pill pill-active">● Active</span>',
+                expiring: '<span class="pill pill-warn">⚡ Expiring</span>',
+                overdue: '<span class="pill pill-overdue">🔴 Overdue</span>',
+                closed: '<span class="pill pill-closed">✓ Closed</span>',
+                forfeited: '<span class="pill pill-gold">🔨 Forfeited</span>',
+            };
+            return map[st] || `<span class="pill pill-blue">${st}</span>`;
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // CUSTOMERS
+        // ═══════════════════════════════════════════════════════
+        function addCustomer() {
+            const name = document.getElementById('c-name').value.trim();
+            const mobile = document.getElementById('c-mobile').value.trim();
+            if (!name || !mobile) { toast('Name and mobile are required', 'error'); return; }
+
+            const c = {
+                id: custUid(),
+                name, mobile,
+                email: document.getElementById('c-email').value.trim(),
+                idNo: document.getElementById('c-id').value.trim(),
+                address: document.getElementById('c-address').value.trim(),
+                city: document.getElementById('c-city').value.trim(),
+                state: document.getElementById('c-state').value,
+                createdAt: new Date().toISOString()
+            };
+            DB.customers.push(c);
+            saveDB();
+            toast('Customer added: ' + name, 'success');
+            clearCustForm();
+            renderCustomers();
+            loadCustomerSelect();
+        }
+
+        function clearCustForm() {
+            ['c-name', 'c-mobile', 'c-email', 'c-id', 'c-address', 'c-city'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('c-state').value = '';
+        }
+
+        function renderCustomers() {
+            const search = document.getElementById('cust-search')?.value.toLowerCase() || '';
+            const rows = DB.customers.filter(c =>
+                c.name.toLowerCase().includes(search) ||
+                (c.mobile || '').includes(search) ||
+                (c.city || '').toLowerCase().includes(search)
+            );
+            document.getElementById('cust-count').textContent = rows.length;
+            document.getElementById('cust-tbody').innerHTML = rows.length ? rows.map((c, i) => {
+                const cLoans = DB.loans.filter(l => l.customerId === c.id);
+                const activeCount = cLoans.filter(l => getLoanStatus(l) === 'active' || getLoanStatus(l) === 'expiring').length;
+                return `<tr>
+      <td style="color:var(--c-faint);font-size:12px">${i + 1}</td>
+      <td><strong>${c.name}</strong><div style="font-size:11px;color:var(--c-muted)">${c.idNo || ''}</div></td>
+      <td><a href="tel:${c.mobile}" style="color:var(--c-blue);text-decoration:none">${c.mobile}</a></td>
+      <td>${c.city || '—'}</td>
+      <td>${c.state || '—'}</td>
+      <td><span class="pill pill-blue">${cLoans.length} total</span> ${activeCount ? `<span class="pill pill-active">${activeCount} active</span>` : ''}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm btn-ghost btn-icon" onclick="viewCustomer('${c.id}')" title="View">👁️</button>
+          <button class="btn btn-sm btn-whatsapp btn-icon" onclick="quickWhatsAppCustomer('${c.id}')" title="WhatsApp">📱</button>
+          <button class="btn btn-sm btn-red btn-icon" onclick="deleteCustomer('${c.id}')" title="Delete">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+            }).join('') : '<tr><td colspan="7" class="tbl-empty">No customers found</td></tr>';
+        }
+
+        function deleteCustomer(id) {
+            const hasLoans = DB.loans.some(l => l.customerId === id && getLoanStatus(l) !== 'closed');
+            if (hasLoans) { toast('Cannot delete customer with active loans', 'error'); return; }
+            if (!confirm('Delete this customer?')) return;
+            DB.customers = DB.customers.filter(c => c.id !== id);
+            saveDB();
+            renderCustomers();
+            toast('Customer deleted', 'warning');
+        }
+
+        function viewCustomer(id) {
+            const c = DB.customers.find(x => x.id === id);
+            if (!c) return;
+            const loans = DB.loans.filter(l => l.customerId === id);
+            const body = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div><div style="font-size:11px;color:var(--c-muted);font-weight:700">NAME</div><div style="font-size:16px;font-weight:700">${c.name}</div></div>
+      <div><div style="font-size:11px;color:var(--c-muted);font-weight:700">MOBILE</div><div>${c.mobile}</div></div>
+      <div><div style="font-size:11px;color:var(--c-muted);font-weight:700">EMAIL</div><div>${c.email || '—'}</div></div>
+      <div><div style="font-size:11px;color:var(--c-muted);font-weight:700">ID NO.</div><div>${c.idNo || '—'}</div></div>
+      <div style="grid-column:1/-1"><div style="font-size:11px;color:var(--c-muted);font-weight:700">ADDRESS</div><div>${[c.address, c.city, c.state].filter(Boolean).join(', ') || '—'}</div></div>
+    </div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px">Loans (${loans.length})</div>
+    ${loans.map(l => `<div style="padding:10px;border:1px solid var(--c-border);border-radius:8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+      <div><code style="color:var(--c-blue);font-size:12px">${l.id}</code> · ${fmt(l.amount)} · ${l.interestRate}%/mo</div>
+      ${statusPill(getLoanStatus(l))}
+    </div>`).join('') || '<div style="color:var(--c-faint);font-size:13px">No loans</div>'}
+  `;
+            document.getElementById('modal-loan-title').textContent = '👤 ' + c.name;
+            document.getElementById('modal-loan-body').innerHTML = body;
+            document.getElementById('modal-loan').classList.add('open');
+        }
+
+        function loadCustomerSelect() {
+            const sels = ['l-cust'];
+            sels.forEach(id => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                const curr = sel.value;
+                sel.innerHTML = '<option value="">— Select Customer —</option>';
+                DB.customers.forEach(c => {
+                    sel.innerHTML += `<option value="${c.id}" ${c.id === curr ? 'selected' : ''}>${c.name} (${c.mobile})</option>`;
+                });
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // LOANS
+        // ═══════════════════════════════════════════════════════
+        function loadRatePresets() {
+            const container = document.getElementById('rate-presets');
+            if (!container) return;
+            container.innerHTML = DB.settings.presets.map(r =>
+                `<button class="btn btn-ghost btn-sm" onclick="document.getElementById('l-rate').value='${r}'">${r}%</button>`
+            ).join('');
+        }
+
+        function addItemRow() {
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            row.innerHTML = `
+    <input placeholder="Item description">
+    <input type="number" placeholder="Weight" min="0">
+    <select><option value="g">grams</option><option value="tola">tola</option><option value="kg">kg</option></select>
+    <select><option value="Gold 22K">Gold 22K</option><option value="Gold 24K">Gold 24K</option><option value="Silver">Silver</option><option value="Diamond">Diamond</option><option value="Platinum">Platinum</option><option value="Other">Other</option></select>
+    <button class="btn btn-red btn-sm btn-icon" onclick="removeItemRow(this)">✕</button>
+  `;
+            document.getElementById('items-list').appendChild(row);
+        }
+
+        function removeItemRow(btn) {
+            const rows = document.getElementById('items-list').querySelectorAll('.item-row');
+            if (rows.length > 1) btn.parentElement.remove();
+            else toast('At least one item required', 'warning');
+        }
+
+        function getItems() {
+            return [...document.getElementById('items-list').querySelectorAll('.item-row')].map(row => {
+                const inputs = row.querySelectorAll('input');
+                const selects = row.querySelectorAll('select');
+                return { desc: inputs[0].value.trim(), weight: inputs[1].value, unit: selects[0].value, metal: selects[1].value };
+            }).filter(it => it.desc || it.weight);
+        }
+
+        function addLoan() {
+            const custId = document.getElementById('l-cust').value;
+            const amount = parseFloat(document.getElementById('l-amount').value);
+            const rate = parseFloat(document.getElementById('l-rate').value);
+            const date = document.getElementById('l-date').value;
+            const period = parseInt(document.getElementById('l-period').value) || 12;
+
+            if (!custId || !amount || !rate || !date) { toast('Please fill all required fields', 'error'); return; }
+
+            const loan = {
+                id: uid(),
+                customerId: custId,
+                amount, interestRate: rate,
+                startDate: date, period,
+                status: 'active',
+                notes: document.getElementById('l-notes').value.trim(),
+                items: getItems(),
+                createdAt: new Date().toISOString()
+            };
+            DB.loans.push(loan);
+            saveDB();
+            toast('Loan created: ' + loan.id, 'success');
+            clearLoanForm();
+            renderLoans();
+            renderDashboard();
+
+            // Offer to generate receipt
+            setTimeout(() => {
+                if (confirm('Loan created! Generate a pledge receipt?')) {
+                    document.getElementById('bill-loan').value = loan.id;
+                    document.getElementById('bill-type').value = 'pledge';
+                    showPage('billing', document.querySelectorAll('.nav-btn')[6]);
+                    generateBillPreview();
+                }
+            }, 500);
+        }
+
+        function clearLoanForm() {
+            ['l-amount', 'l-rate', 'l-notes'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('l-cust').value = '';
+            document.getElementById('l-date').value = today();
+            document.getElementById('l-period').value = '12';
+            document.getElementById('items-list').innerHTML = `
+    <div class="item-row">
+      <input placeholder="Item description (e.g. Gold Necklace)">
+      <input type="number" placeholder="Weight" min="0">
+      <select><option value="g">grams</option><option value="tola">tola</option><option value="kg">kg</option></select>
+      <select><option value="Gold 22K">Gold 22K</option><option value="Gold 24K">Gold 24K</option><option value="Silver">Silver</option><option value="Diamond">Diamond</option><option value="Platinum">Platinum</option><option value="Other">Other</option></select>
+      <button class="btn btn-red btn-sm btn-icon" onclick="removeItemRow(this)">✕</button>
+    </div>`;
+        }
+
+        function renderLoans() {
+            const search = (document.getElementById('loan-search')?.value || '').toLowerCase();
+            const filter = document.getElementById('loan-filter')?.value || 'all';
+
+            let rows = DB.loans.filter(l => {
+                const c = DB.customers.find(x => x.id === l.customerId);
+                const text = [l.id, c?.name || '', c?.mobile || '', l.notes || ''].join(' ').toLowerCase();
+                if (!text.includes(search)) return false;
+                if (filter === 'all') return true;
+                return getLoanStatus(l) === filter;
+            });
+
+            rows.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+            document.getElementById('loan-count').textContent = rows.length;
+
+            document.getElementById('loan-tbody').innerHTML = rows.length ? rows.map(l => {
+                const c = DB.customers.find(x => x.id === l.customerId);
+                const st = getLoanStatus(l);
+                const due = getDueDate(l);
+                const diff = daysBetween(today(), due);
+                const interestDue = calcInterestDue(l);
+                const rowClass = st === 'overdue' ? 'row-overdue' : st === 'expiring' ? 'row-warn' : '';
+                return `<tr class="${rowClass}">
+      <td><code style="font-size:12px;color:var(--c-blue);font-weight:600">${l.id}</code></td>
+      <td>
+        <div style="font-weight:600">${c?.name || '—'}</div>
+        <div style="font-size:11px;color:var(--c-muted)">${c?.mobile || ''}</div>
+      </td>
+      <td><strong>${fmt(l.amount)}</strong></td>
+      <td>${l.interestRate}%</td>
+      <td>${fmtD(l.startDate)}</td>
+      <td style="color:${diff < 0 ? 'var(--c-red)' : diff <= 30 ? 'var(--c-orange)' : 'inherit'}">${fmtD(due)}</td>
+      <td><strong style="color:${interestDue > 0 ? 'var(--c-red)' : 'var(--c-green)'}">${fmt(interestDue)}</strong></td>
+      <td>${statusPill(st)}</td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-ghost btn-icon" onclick="viewLoan('${l.id}')" title="Details">👁️</button>
+          <button class="btn btn-sm btn-whatsapp btn-icon" onclick="quickWhatsApp('${l.id}')" title="WhatsApp">📱</button>
+          <button class="btn btn-sm btn-mail btn-icon" onclick="quickEmail('${l.id}')" title="Email">📧</button>
+          <button class="btn btn-sm btn-primary btn-icon" onclick="genBillForLoan('${l.id}')" title="Bill">🧾</button>
+          ${st !== 'closed' && st !== 'forfeited' ? `<button class="btn btn-sm btn-green btn-icon" onclick="quickClose('${l.id}')" title="Close">✅</button>` : ''}
+        </div>
+      </td>
+    </tr>`;
+            }).join('') : '<tr><td colspan="9" class="tbl-empty">No loans found</td></tr>';
+        }
+
+        function viewLoan(id) {
+            const l = DB.loans.find(x => x.id === id);
+            if (!l) return;
+            const c = DB.customers.find(x => x.id === l.customerId);
+            const st = getLoanStatus(l);
+            const due = getDueDate(l);
+            const diff = daysBetween(today(), due);
+            const interestDue = calcInterestDue(l);
+            const paidPayments = DB.payments.filter(p => p.loanId === id);
+            const totalPaid = paidPayments.reduce((s, p) => s + p.amount, 0);
+            const items = (l.items || []).map(it => `<span class="pill pill-gold">${it.weight}${it.unit} ${it.metal}${it.desc ? ' — ' + it.desc : ''}</span>`).join(' ');
+
+            const body = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px">
+      <div style="background:var(--c-blue-xlt);padding:14px;border-radius:10px">
+        <div style="font-size:11px;color:var(--c-muted);font-weight:700;text-transform:uppercase">Loan Amount</div>
+        <div style="font-size:22px;font-weight:800;color:var(--c-blue);font-family:monospace">${fmt(l.amount)}</div>
+      </div>
+      <div style="background:var(--c-red-lt);padding:14px;border-radius:10px">
+        <div style="font-size:11px;color:var(--c-muted);font-weight:700;text-transform:uppercase">Interest Due</div>
+        <div style="font-size:22px;font-weight:800;color:var(--c-red);font-family:monospace">${fmt(interestDue)}</div>
+      </div>
+      <div style="background:var(--c-green-lt);padding:14px;border-radius:10px">
+        <div style="font-size:11px;color:var(--c-muted);font-weight:700;text-transform:uppercase">Total Paid</div>
+        <div style="font-size:22px;font-weight:800;color:var(--c-green);font-family:monospace">${fmt(totalPaid)}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;font-size:13px">
+      <div><span style="color:var(--c-muted);font-weight:700;font-size:11px;text-transform:uppercase">Customer</span><br><strong>${c?.name || '—'}</strong> · ${c?.mobile || '—'}</div>
+      <div><span style="color:var(--c-muted);font-weight:700;font-size:11px;text-transform:uppercase">Status</span><br>${statusPill(st)} ${diff < 0 ? '(' + Math.abs(diff) + ' days overdue)' : diff <= 60 ? '(' + diff + ' days left)' : ''}</div>
+      <div><span style="color:var(--c-muted);font-weight:700;font-size:11px;text-transform:uppercase">Start Date</span><br>${fmtD(l.startDate)}</div>
+      <div><span style="color:var(--c-muted);font-weight:700;font-size:11px;text-transform:uppercase">Due Date</span><br>${fmtD(due)}</div>
+      <div><span style="color:var(--c-muted);font-weight:700;font-size:11px;text-transform:uppercase">Rate</span><br>${l.interestRate}% per month</div>
+      <div><span style="color:var(--c-muted);font-weight:700;font-size:11px;text-transform:uppercase">Period</span><br>${l.period} months</div>
+    </div>
+    <div style="margin-bottom:14px"><span style="color:var(--c-muted);font-weight:700;font-size:11px;text-transform:uppercase">Pledged Items</span><br><div style="margin-top:6px">${items || '<span style="color:var(--c-faint)">—</span>'}</div></div>
+    ${l.notes ? `<div style="margin-bottom:14px"><span style="color:var(--c-muted);font-weight:700;font-size:11px;text-transform:uppercase">Notes</span><br>${l.notes}</div>` : ''}
+    <div style="margin-bottom:10px;font-weight:700;font-size:13px">Payment History (${paidPayments.length})</div>
+    ${paidPayments.slice(-5).map(p => `<div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--c-bg);border-radius:8px;margin-bottom:6px;font-size:12.5px">
+      <span>${fmtD(p.date)} · <span class="pill pill-blue" style="font-size:10px">${p.type}</span></span>
+      <strong>${fmt(p.amount)}</strong>
+    </div>`).join('') || '<div style="color:var(--c-faint);font-size:13px">No payments yet</div>'}
+    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn btn-whatsapp btn-sm" onclick="quickWhatsApp('${l.id}')">📱 WhatsApp</button>
+      <button class="btn btn-mail btn-sm" onclick="quickEmail('${l.id}')">📧 Email</button>
+      <button class="btn btn-primary btn-sm" onclick="genBillForLoan('${l.id}')">🧾 Generate Bill</button>
+      ${st !== 'closed' ? `<button class="btn btn-green btn-sm" onclick="quickClose('${l.id}')">✅ Close Loan</button>` : ''}
+    </div>
+  `;
+            document.getElementById('modal-loan-title').textContent = `Loan ${l.id}`;
+            document.getElementById('modal-loan-body').innerHTML = body;
+            document.getElementById('modal-loan').classList.add('open');
+        }
+
+        function quickClose(loanId) {
+            if (!confirm('Mark this loan as CLOSED?')) return;
+            const l = DB.loans.find(x => x.id === loanId);
+            if (!l) return;
+            l.status = 'closed';
+            l.closedAt = today();
+            saveDB();
+            renderLoans();
+            renderDashboard();
+            toast('Loan ' + loanId + ' closed', 'success');
+            closeModal('modal-loan');
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // PAYMENTS
+        // ═══════════════════════════════════════════════════════
+        function loadPayLoanSelect() {
+            const sel = document.getElementById('p-loan');
+            if (!sel) return;
+            const curr = sel.value;
+            sel.innerHTML = '<option value="">— Select Loan —</option>';
+            DB.loans.filter(l => l.status === 'active' || getLoanStatus(l) === 'expiring' || getLoanStatus(l) === 'overdue').forEach(l => {
+                const c = DB.customers.find(x => x.id === l.customerId);
+                sel.innerHTML += `<option value="${l.id}" ${l.id === curr ? 'selected' : ''}>${l.id} · ${c?.name || 'Unknown'} · ${fmt(l.amount)}</option>`;
+            });
+        }
+
+        function updatePaymentCalc() {
+            const loanId = document.getElementById('p-loan')?.value;
+            const type = document.getElementById('p-type')?.value;
+            const amount = parseFloat(document.getElementById('p-amount')?.value) || 0;
+            const discount = parseFloat(document.getElementById('p-discount')?.value) || 0;
+            const info = document.getElementById('pay-calc-info');
+            if (!loanId || !info) return;
+            const l = DB.loans.find(x => x.id === loanId);
+            if (!l) return;
+            const interestDue = calcInterestDue(l);
+            info.style.display = 'block';
+            info.innerHTML = `<strong>Loan:</strong> ${fmt(l.amount)} principal · Interest due: <strong>${fmt(interestDue)}</strong> · Payment: ${fmt(amount)} · Discount: ${fmt(discount)} · Net: <strong>${fmt(Math.max(0, amount - discount))}</strong>`;
+        }
+
+        function recordPayment() {
+            const loanId = document.getElementById('p-loan').value;
+            const type = document.getElementById('p-type').value;
+            const amount = parseFloat(document.getElementById('p-amount').value);
+            const discount = parseFloat(document.getElementById('p-discount').value) || 0;
+            const date = document.getElementById('p-date').value;
+            if (!loanId || !amount || !date) { toast('Fill all required fields', 'error'); return; }
+
+            const l = DB.loans.find(x => x.id === loanId);
+            if (!l) return;
+            const interestDue = calcInterestDue(l);
+            const interestPart = type === 'principal' ? 0 : Math.min(amount - discount, interestDue);
+            const principalPart = type === 'interest' ? 0 : Math.max(0, amount - discount - interestPart);
+
+            const p = {
+                id: payUid(),
+                loanId, type,
+                amount: amount - discount,
+                interestPart, principalPart,
+                discount, mode: document.getElementById('p-mode').value,
+                date, notes: document.getElementById('p-notes').value.trim(),
+                createdAt: new Date().toISOString()
+            };
+
+            DB.payments.push(p);
+
+            if (type === 'both') {
+                l.status = 'closed';
+                l.closedAt = date;
+            }
+
+            saveDB();
+            toast('Payment recorded: ' + fmt(amount - discount), 'success');
+            clearPayForm();
+            renderPayments();
+            renderDashboard();
+        }
+
+        function clearPayForm() {
+            ['p-amount', 'p-notes'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('p-loan').value = '';
+            document.getElementById('p-type').value = 'interest';
+            document.getElementById('p-discount').value = '0';
+            document.getElementById('p-date').value = today();
+            document.getElementById('pay-calc-info').style.display = 'none';
+        }
+
+        function renderPayments() {
+            const rows = [...DB.payments].sort((a, b) => new Date(b.date) - new Date(a.date));
+            document.getElementById('pay-count').textContent = rows.length;
+            document.getElementById('pay-tbody').innerHTML = rows.length ? rows.map(p => {
+                const l = DB.loans.find(x => x.id === p.loanId);
+                const c = l ? DB.customers.find(x => x.id === l.customerId) : null;
+                return `<tr>
+      <td>${fmtD(p.date)}</td>
+      <td><code style="color:var(--c-blue);font-size:12px">${p.loanId}</code></td>
+      <td>${c?.name || '—'}</td>
+      <td><span class="pill pill-blue">${p.type}</span></td>
+      <td><strong>${fmt(p.amount)}</strong>${p.discount ? `<div style="font-size:11px;color:var(--c-muted)">Disc: ${fmt(p.discount)}</div>` : ''}</td>
+      <td>${p.mode || 'Cash'}</td>
+      <td>
+        <button class="btn btn-sm btn-ghost btn-icon" onclick="printPaymentReceipt('${p.id}')" title="Print">🖨️</button>
+        <button class="btn btn-sm btn-whatsapp btn-icon" onclick="whatsAppPayment('${p.id}')" title="WhatsApp">📱</button>
+      </td>
+    </tr>`;
+            }).join('') : '<tr><td colspan="7" class="tbl-empty">No payments recorded</td></tr>';
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // ALERTS & NOTIFICATIONS
+        // ═══════════════════════════════════════════════════════
+        function renderAlerts() {
+            renderAlertTab('overdue');
+            checkMonthlyAlerts();
+        }
+
+        function renderAlertTab(tab) {
+            const now = new Date();
+            let loans = [];
+            let title = '', emptyMsg = '';
+
+            if (tab === 'overdue') {
+                loans = DB.loans.filter(l => getLoanStatus(l) === 'overdue');
+                title = '🔴 Overdue Loans';
+                emptyMsg = '✅ No overdue loans!';
+            } else if (tab === 'expiring') {
+                loans = DB.loans.filter(l => getLoanStatus(l) === 'expiring');
+                title = '⚠️ Loans Expiring in 30 Days';
+                emptyMsg = '✅ No loans expiring soon!';
+            } else if (tab === 'year') {
+                loans = DB.loans.filter(l => {
+                    if (l.status === 'closed' || l.status === 'forfeited') return false;
+                    const start = new Date(l.startDate);
+                    const ageMonths = (now - start) / (1000 * 60 * 60 * 24 * 30.44);
+                    return ageMonths >= 10; // Near 1 year
+                });
+                title = '📅 Loans Near / Exceeding 1 Year';
+                emptyMsg = '✅ No loans near the 1-year mark';
+            } else if (tab === 'monthly') {
+                loans = DB.loans.filter(l => {
+                    if (l.status === 'closed' || l.status === 'forfeited') return false;
+                    const lastPay = DB.payments.filter(p => p.loanId === l.id).sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+                    if (!lastPay) return true;
+                    const lastDate = new Date(lastPay.date);
+                    const monthsDiff = (now.getFullYear() - lastDate.getFullYear()) * 12 + (now.getMonth() - lastDate.getMonth());
+                    return monthsDiff >= 1;
+                });
+                title = '🔔 Monthly Interest Due';
+                emptyMsg = '✅ All monthly payments collected!';
+            }
+
+            const container = document.getElementById('alerts-' + tab);
+            if (!container) return;
+
+            if (!loans.length) {
+                container.innerHTML = `<div style="text-align:center;padding:60px 0;color:var(--c-faint);font-size:15px">${emptyMsg}</div>`;
+                return;
+            }
+
+            const sendAllBtn = `<div style="margin-bottom:16px;display:flex;gap:10px;align-items:center">
+    <strong>${loans.length} loans</strong>
+    <button class="btn btn-whatsapp btn-sm" onclick="sendBulkWhatsApp('${tab}')">📱 Send All via WhatsApp</button>
+    <button class="btn btn-mail btn-sm" onclick="sendBulkEmail('${tab}')">📧 Send All via Email</button>
+  </div>`;
+
+            container.innerHTML = sendAllBtn + loans.map(l => {
+                const c = DB.customers.find(x => x.id === l.customerId);
+                const due = getDueDate(l);
+                const diff = daysBetween(today(), due);
+                const ageMonths = Math.floor((now - new Date(l.startDate)) / (1000 * 60 * 60 * 24 * 30.44));
+                const interestDue = calcInterestDue(l);
+                const cls = tab === 'overdue' ? 'loan-card overdue' : tab === 'expiring' ? 'loan-card expiring' : 'loan-card';
+
+                return `<div class="${cls}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+            <code style="color:var(--c-blue);font-weight:700">${l.id}</code>
+            ${statusPill(getLoanStatus(l))}
+            <span style="font-size:12px;color:var(--c-muted)">Age: ${ageMonths} months</span>
+          </div>
+          <div style="font-size:15px;font-weight:700">${c?.name || 'Unknown'}</div>
+          <div style="font-size:13px;color:var(--c-muted)">${c?.mobile || ''} ${c?.email ? '· ' + c.email : ''}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:20px;font-weight:800;color:var(--c-red)">${fmt(interestDue)}</div>
+          <div style="font-size:11px;color:var(--c-muted)">Interest Due</div>
+          <div style="font-size:13px;margin-top:4px">Principal: <strong>${fmt(l.amount)}</strong></div>
+        </div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-whatsapp btn-sm" onclick="quickWhatsApp('${l.id}')">📱 WhatsApp</button>
+        <button class="btn btn-mail btn-sm" onclick="quickEmail('${l.id}')">📧 Email</button>
+        <button class="btn btn-ghost btn-sm" onclick="quickSMS('${l.id}')">💬 SMS</button>
+        <button class="btn btn-primary btn-sm" onclick="genBillForLoan('${l.id}')">🧾 Notice</button>
+        <button class="btn btn-ghost btn-sm" onclick="viewLoan('${l.id}')">👁️ Details</button>
+      </div>
+    </div>`;
+            }).join('');
+        }
+
+        function checkMonthlyAlerts() {
+            // Show browser notification if supported
+            const overdue = DB.loans.filter(l => getLoanStatus(l) === 'overdue').length;
+            const expiring = DB.loans.filter(l => getLoanStatus(l) === 'expiring').length;
+            if (overdue + expiring > 0) {
+                toast(`⚠️ ${overdue} overdue, ${expiring} expiring loans need attention`, 'warning');
+            }
+        }
+
+        // Monthly auto check
+        function scheduleMonthlyCheck() {
+            const lastCheck = localStorage.getItem('rpb_last_alert_check');
+            const now = new Date();
+            const lastCheckDate = lastCheck ? new Date(lastCheck) : null;
+            if (!lastCheckDate || now.getMonth() !== lastCheckDate.getMonth() || now.getFullYear() !== lastCheckDate.getFullYear()) {
+                localStorage.setItem('rpb_last_alert_check', now.toISOString());
+                setTimeout(() => {
+                    const overdue = DB.loans.filter(l => getLoanStatus(l) === 'overdue');
+                    const year = DB.loans.filter(l => {
+                        if (l.status === 'closed' || l.status === 'forfeited') return false;
+                        const age = (now - new Date(l.startDate)) / (1000 * 60 * 60 * 24 * 365);
+                        return age >= 0.9;
+                    });
+                    if (overdue.length || year.length) {
+                        toast(`Monthly Reminder: ${overdue.length} overdue, ${year.length} near 1-year limit`, 'warning');
+                    }
+                }, 2000);
+            }
+        }
+        scheduleMonthlyCheck();
+
+        // ═══════════════════════════════════════════════════════
+        // WHATSAPP / EMAIL / SMS
+        // ═══════════════════════════════════════════════════════
+        function buildLoanMsg(loanId, msgType = 'reminder') {
+            const l = DB.loans.find(x => x.id === loanId);
+            if (!l) return '';
+            const c = DB.customers.find(x => x.id === l.customerId);
+            const interestDue = calcInterestDue(l);
+            const due = getDueDate(l);
+            const shop = DB.settings;
+            const msgs = {
+                reminder: `🏦 *${shop.shopName}*\nDear ${c?.name || 'Customer'},\n\nThis is a friendly reminder about your pawn loan:\n\n📋 *Loan ID:* ${l.id}\n💰 *Principal:* ${fmt(l.amount)}\n💳 *Interest Due:* ${fmt(interestDue)}\n📅 *Due Date:* ${fmtD(due)}\n\nPlease visit us or contact us to settle your account.\n\n📞 ${shop.shopPhone || ''}\n📍 ${shop.shopAddress || ''}`,
+                overdue: `⚠️ *OVERDUE NOTICE — ${shop.shopName}*\nDear ${c?.name || 'Customer'},\n\nYour loan is *OVERDUE*!\n\n📋 Loan ID: ${l.id}\n💰 Principal: ${fmt(l.amount)}\n💳 Interest Due: ${fmt(interestDue)}\n\n⚠️ Please contact us immediately to avoid forfeiture of your pledged items.\n\n📞 ${shop.shopPhone || ''}\n📍 ${shop.shopAddress || ''}`,
+                receipt: `✅ *PAYMENT RECEIVED — ${shop.shopName}*\nDear ${c?.name || 'Customer'},\n\nThank you for your payment!\n📋 Loan ID: ${l.id}\n💰 Principal: ${fmt(l.amount)}\n💳 Outstanding Interest: ${fmt(interestDue)}\n\n📞 ${shop.shopPhone || ''}`
+            };
+            return msgs[msgType] || msgs.reminder;
+        }
+
+        function quickWhatsApp(loanId) {
+            const l = DB.loans.find(x => x.id === loanId);
+            const c = l ? DB.customers.find(x => x.id === l.customerId) : null;
+            const st = getLoanStatus(l);
+            const msg = buildLoanMsg(loanId, st === 'overdue' ? 'overdue' : 'reminder');
+            const phone = (c?.mobile || '').replace(/[^0-9]/g, '').replace(/^0/, '91');
+            const url = `https://wa.me/${phone || '91'}?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        }
+
+        function quickWhatsAppCustomer(custId) {
+            const c = DB.customers.find(x => x.id === custId);
+            if (!c) return;
+            const phone = (c.mobile || '').replace(/[^0-9]/g, '').replace(/^0/, '91');
+            const msg = `Hello ${c.name}, this is ${DB.settings.shopName}. Please contact us at your earliest convenience.`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function quickEmail(loanId) {
+            const l = DB.loans.find(x => x.id === loanId);
+            const c = l ? DB.customers.find(x => x.id === l.customerId) : null;
+            if (!c?.email) { toast('Customer has no email address', 'warning'); return; }
+            const st = getLoanStatus(l);
+            const msg = buildLoanMsg(loanId, st === 'overdue' ? 'overdue' : 'reminder');
+            const subject = `Loan Reminder — ${l.id} — ${DB.settings.shopName}`;
+            window.open(`mailto:${c.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function quickSMS(loanId) {
+            const l = DB.loans.find(x => x.id === loanId);
+            const c = l ? DB.customers.find(x => x.id === l.customerId) : null;
+            const interestDue = calcInterestDue(l);
+            const msg = `${DB.settings.shopName}: Dear ${c?.name || 'Customer'}, Loan ${l.id} interest due: ${fmt(interestDue)}. Please contact us. Ph: ${DB.settings.shopPhone || ''}`;
+            window.open(`sms:${c?.mobile || ''}?body=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function sendBulkWhatsApp(tab) {
+            const alerts = tab === 'overdue' ? DB.loans.filter(l => getLoanStatus(l) === 'overdue')
+                : tab === 'expiring' ? DB.loans.filter(l => getLoanStatus(l) === 'expiring')
+                    : DB.loans.filter(l => l.status === 'active');
+            if (!alerts.length) { toast('No loans in this category', 'info'); return; }
+            toast(`Opening WhatsApp for ${alerts.length} loans…`, 'info');
+            alerts.forEach((l, i) => {
+                setTimeout(() => quickWhatsApp(l.id), i * 1500);
+            });
+        }
+
+        function sendBulkEmail(tab) {
+            const alerts = tab === 'overdue' ? DB.loans.filter(l => getLoanStatus(l) === 'overdue')
+                : DB.loans.filter(l => getLoanStatus(l) === 'expiring');
+            alerts.forEach((l, i) => setTimeout(() => quickEmail(l.id), i * 1000));
+            toast(`Sending emails to ${alerts.length} customers`, 'info');
+        }
+
+        function whatsAppPayment(payId) {
+            const p = DB.payments.find(x => x.id === payId);
+            if (!p) return;
+            quickWhatsApp(p.loanId);
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // BILLING / RECEIPT
+        // ═══════════════════════════════════════════════════════
+        function loadBillSelects() {
+            const sel = document.getElementById('bill-loan');
+            if (!sel) return;
+            sel.innerHTML = '<option value="">— Select Loan —</option>';
+            DB.loans.forEach(l => {
+                const c = DB.customers.find(x => x.id === l.customerId);
+                sel.innerHTML += `<option value="${l.id}">${l.id} · ${c?.name || '—'} · ${fmt(l.amount)}</option>`;
+            });
+            if (!document.getElementById('bill-date').value) document.getElementById('bill-date').value = today();
+        }
+
+        function genBillForLoan(loanId) {
+            showPage('billing', document.querySelectorAll('.nav-btn')[6]);
+            setTimeout(() => {
+                document.getElementById('bill-loan').value = loanId;
+                document.getElementById('bill-type').value = 'receipt';
+                generateBillPreview();
+            }, 100);
+        }
+
+        function loadBillPreview() { generateBillPreview(); }
+
+        function generateBillPreview() {
+            const loanId = document.getElementById('bill-loan')?.value;
+            const billType = document.getElementById('bill-type')?.value || 'receipt';
+            const billDate = document.getElementById('bill-date')?.value || today();
+            const preview = document.getElementById('bill-preview-area');
+            if (!loanId) { preview.innerHTML = '<div style="text-align:center;color:var(--c-faint);padding:40px">Select a loan first</div>'; return; }
+
+            const l = DB.loans.find(x => x.id === loanId);
+            if (!l) return;
+            const c = DB.customers.find(x => x.id === l.customerId);
+            const shop = DB.settings;
+            const interestDue = calcInterestDue(l);
+            const due = getDueDate(l);
+            const items = (l.items || []).map(it => `${it.desc || 'Item'}: ${it.weight}${it.unit} ${it.metal}`).join('\n');
+            const billNo = 'BILL-' + loanId + '-' + billDate.replace(/-/g, '');
+
+            const typeLabels = { receipt: 'PAYMENT RECEIPT', pledge: 'PLEDGE CERTIFICATE', notice: 'OVERDUE NOTICE', closure: 'CLOSURE RECEIPT' };
+
+            preview.innerHTML = `
+    <div class="receipt-print" id="printable-receipt">
+      <div style="text-align:center;margin-bottom:8px">
+        <div style="font-size:18px;font-weight:800">${shop.shopName || 'Rajasekhar Pawn Brokers'}</div>
+        <div style="font-size:11px">${shop.shopOwner || ''}</div>
+        <div style="font-size:11px">${shop.shopAddress || ''}, ${shop.shopCity || ''}</div>
+        <div style="font-size:11px">📞 ${shop.shopPhone || ''} | GST: ${shop.shopGST || 'N/A'}</div>
+        ${shop.shopLicense ? `<div style="font-size:10px">License: ${shop.shopLicense}</div>` : ''}
+      </div>
+      <hr class="receipt-hr">
+      <div style="text-align:center;font-size:13px;font-weight:800;margin-bottom:6px">${typeLabels[billType] || 'RECEIPT'}</div>
+      <hr class="receipt-hr">
+      <div class="receipt-row"><span>Bill No:</span><span>${billNo}</span></div>
+      <div class="receipt-row"><span>Date:</span><span>${fmtD(billDate)}</span></div>
+      <hr class="receipt-hr">
+      <div class="receipt-row"><span>Customer:</span><span>${c?.name || '—'}</span></div>
+      <div class="receipt-row"><span>Mobile:</span><span>${c?.mobile || '—'}</span></div>
+      <div class="receipt-row"><span>City:</span><span>${c?.city || '—'}, ${c?.state || ''}</span></div>
+      <hr class="receipt-hr">
+      <div class="receipt-row"><span>Loan ID:</span><span>${l.id}</span></div>
+      <div class="receipt-row"><span>Start Date:</span><span>${fmtD(l.startDate)}</span></div>
+      <div class="receipt-row"><span>Due Date:</span><span>${fmtD(due)}</span></div>
+      <div class="receipt-row"><span>Rate:</span><span>${l.interestRate}% per month</span></div>
+      <hr class="receipt-hr">
+      <div style="font-size:11px;font-weight:700;margin-bottom:4px">PLEDGED ITEMS:</div>
+      <div style="font-size:11px;white-space:pre-line;margin-bottom:4px">${items || '—'}</div>
+      <hr class="receipt-hr">
+      <div class="receipt-row"><span>Principal Amount:</span><strong>${fmt(l.amount)}</strong></div>
+      <div class="receipt-row"><span>Interest Due:</span><strong>${fmt(interestDue)}</strong></div>
+      <div class="receipt-row" style="font-size:14px;font-weight:800;margin-top:4px"><span>TOTAL DUE:</span><span>${fmt(l.amount + interestDue)}</span></div>
+      <hr class="receipt-hr">
+      ${billType === 'notice' ? `<div style="text-align:center;font-size:11px;font-weight:700;color:#c00">⚠️ OVERDUE NOTICE ⚠️</div><div style="font-size:10px;text-align:center;margin-top:4px">Please settle your dues immediately to avoid forfeiture</div><hr class="receipt-hr">` : ''}
+      <div style="text-align:center;font-size:10px;margin-top:8px">
+        Terms: Items pledged as security for loan. Non-payment may result in forfeiture per Indian Pawnbrokers Act.
+      </div>
+      <div style="text-align:center;font-size:10px;margin-top:4px">Customer Signature: _______________</div>
+      <div style="text-align:center;font-size:11px;margin-top:8px;font-weight:700">Thank you for your business!</div>
+    </div>
+  `;
+        }
+
+        function printReceipt() {
+            const content = document.getElementById('printable-receipt');
+            if (!content) { toast('Generate a bill first', 'warning'); return; }
+            const w = window.open('', '_blank');
+            w.document.write(`<html><head><title>Receipt</title>
+    <style>body{font-family:'Courier New',monospace;font-size:12px;color:#000;padding:0;margin:0}.receipt-hr{border:none;border-top:1px dashed #333;margin:6px 0}.receipt-row{display:flex;justify-content:space-between}</style>
+    </head><body>${content.outerHTML}</body></html>`);
+            w.document.close();
+            setTimeout(() => { w.print(); w.close(); }, 500);
+        }
+
+        function printPaymentReceipt(payId) {
+            const p = DB.payments.find(x => x.id === payId);
+            if (!p) return;
+            document.getElementById('bill-loan').value = p.loanId;
+            document.getElementById('bill-type').value = 'receipt';
+            showPage('billing', document.querySelectorAll('.nav-btn')[6]);
+            setTimeout(() => { generateBillPreview(); printReceipt(); }, 300);
+        }
+
+        function sendWhatsApp(context) {
+            const loanId = document.getElementById('bill-loan')?.value;
+            if (!loanId) { toast('Select a loan first', 'warning'); return; }
+            quickWhatsApp(loanId);
+        }
+
+        function sendEmail(context) {
+            const loanId = document.getElementById('bill-loan')?.value;
+            if (!loanId) { toast('Select a loan first', 'warning'); return; }
+            quickEmail(loanId);
+        }
+
+        function sendSMS(context) {
+            const loanId = document.getElementById('bill-loan')?.value;
+            if (!loanId) { toast('Select a loan first', 'warning'); return; }
+            quickSMS(loanId);
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // FORFEITURES
+        // ═══════════════════════════════════════════════════════
+        function loadForfSelect() {
+            const sel = document.getElementById('forf-loan');
+            if (!sel) return;
+            sel.innerHTML = '<option value="">— Select Loan —</option>';
+            DB.loans.filter(l => l.status !== 'closed' && l.status !== 'forfeited').forEach(l => {
+                const c = DB.customers.find(x => x.id === l.customerId);
+                sel.innerHTML += `<option value="${l.id}">${l.id} · ${c?.name || 'Unknown'} · ${fmt(l.amount)}</option>`;
+            });
+        }
+
+        function markForfeited() {
+            const loanId = document.getElementById('forf-loan').value;
+            const date = document.getElementById('forf-date').value;
+            const price = parseFloat(document.getElementById('forf-price').value) || 0;
+            const notes = document.getElementById('forf-notes').value.trim();
+            if (!loanId || !date) { toast('Select a loan and date', 'error'); return; }
+            if (!confirm('Mark this loan as FORFEITED?')) return;
+            const l = DB.loans.find(x => x.id === loanId);
+            if (!l) return;
+            l.status = 'forfeited';
+            DB.forfeitures.push({ loanId, date, price, notes, createdAt: new Date().toISOString() });
+            saveDB();
+            renderForfeitures();
+            loadForfSelect();
+            toast('Loan marked as forfeited', 'warning');
+        }
+
+        function renderForfeitures() {
+            document.getElementById('forf-tbody').innerHTML = DB.forfeitures.length ? DB.forfeitures.map(f => {
+                const l = DB.loans.find(x => x.id === f.loanId);
+                const c = l ? DB.customers.find(x => x.id === l.customerId) : null;
+                const items = (l?.items || []).map(it => `${it.weight}${it.unit} ${it.metal}`).join(', ');
+                const pl = f.price - (l?.amount || 0);
+                return `<tr>
+      <td><code style="color:var(--c-blue);font-size:12px">${f.loanId}</code></td>
+      <td>${c?.name || '—'}</td>
+      <td style="font-size:12px">${items || '—'}</td>
+      <td>${fmt(l?.amount || 0)}</td>
+      <td>${fmt(f.price)}</td>
+      <td>${fmtD(f.date)}</td>
+      <td style="color:${pl >= 0 ? 'var(--c-green)' : 'var(--c-red)'};font-weight:700">${pl >= 0 ? '+' : ''}${fmt(pl)}</td>
+    </tr>`;
+            }).join('') : '<tr><td colspan="7" class="tbl-empty">No forfeitures recorded</td></tr>';
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // REPORTS
+        // ═══════════════════════════════════════════════════════
+        function genMonthlyReport() {
+            const month = document.getElementById('rep-month')?.value;
+            if (!month) return;
+            const [y, m] = month.split('-').map(Number);
+            const monthPayments = DB.payments.filter(p => {
+                const d = new Date(p.date);
+                return d.getFullYear() === y && d.getMonth() === m - 1;
+            });
+            const newLoans = DB.loans.filter(l => l.startDate.startsWith(month));
+            const closedLoans = DB.loans.filter(l => l.closedAt?.startsWith(month));
+            const interestCollected = monthPayments.filter(p => p.type === 'interest' || p.type === 'both').reduce((s, p) => s + (p.interestPart || p.amount), 0);
+            const totalCollected = monthPayments.reduce((s, p) => s + p.amount, 0);
+
+            document.getElementById('monthly-report-out').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px">
+      ${[
+                    ['💰', 'Interest Collected', fmt(interestCollected), 'var(--c-blue)', 'var(--c-blue-xlt)'],
+                    ['💳', 'Total Collected', fmt(totalCollected), 'var(--c-green)', 'var(--c-green-lt)'],
+                    ['📋', 'New Loans', newLoans.length, 'var(--c-gold)', 'var(--c-gold-lt)'],
+                    ['✅', 'Closed Loans', closedLoans.length, 'var(--c-purple)', '#ede9fe'],
+                ].map(([icon, label, val, accent, accentLt]) => `
+        <div class="stat-card" style="--accent:${accent};--accent-lt:${accentLt}">
+          <div class="stat-icon">${icon}</div>
+          <div class="stat-val">${val}</div>
+          <div class="stat-label">${label}</div>
+        </div>`).join('')}
+    </div>
+    <div class="card"><div class="card-head"><h3>Payments (${monthPayments.length})</h3></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Date</th><th>Loan</th><th>Customer</th><th>Type</th><th>Amount</th><th>Mode</th></tr></thead>
+      <tbody>${monthPayments.map(p => {
+                    const l = DB.loans.find(x => x.id === p.loanId); const c = l ? DB.customers.find(x => x.id === l.customerId) : null;
+                    return `<tr><td>${fmtD(p.date)}</td><td><code>${p.loanId}</code></td><td>${c?.name || '—'}</td><td>${p.type}</td><td>${fmt(p.amount)}</td><td>${p.mode || 'Cash'}</td></tr>`;
+                }).join('') || '<tr><td colspan="6" class="tbl-empty">No payments this month</td></tr>'}</tbody>
+    </table></div></div>`;
+        }
+
+        function genYearlyReport() {
+            const year = parseInt(document.getElementById('rep-year')?.value);
+            if (!year) { toast('Enter a year', 'warning'); return; }
+            const months = Array.from({ length: 12 }, (_, i) => {
+                const mPays = DB.payments.filter(p => {
+                    const d = new Date(p.date); return d.getFullYear() === year && d.getMonth() === i;
+                });
+                return {
+                    label: new Date(year, i).toLocaleString('en-IN', { month: 'short' }),
+                    interest: mPays.filter(p => p.type === 'interest' || p.type === 'both').reduce((s, p) => s + (p.interestPart || p.amount), 0),
+                    total: mPays.reduce((s, p) => s + p.amount, 0)
+                };
+            });
+            const totalInterest = months.reduce((s, m) => s + m.interest, 0);
+            const totalCollected = months.reduce((s, m) => s + m.total, 0);
+            document.getElementById('yearly-report-out').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
+      <div class="stat-card" style="--accent:var(--c-blue);--accent-lt:var(--c-blue-xlt)"><div class="stat-icon">💰</div><div class="stat-val">${fmt(totalInterest)}</div><div class="stat-label">Total Interest ${year}</div></div>
+      <div class="stat-card" style="--accent:var(--c-green);--accent-lt:var(--c-green-lt)"><div class="stat-icon">💳</div><div class="stat-val">${fmt(totalCollected)}</div><div class="stat-label">Total Collected ${year}</div></div>
+    </div>
+    <div class="card"><div class="card-head"><h3>Monthly Breakdown</h3></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Month</th><th>Interest</th><th>Total Collected</th></tr></thead>
+      <tbody>${months.map(m => `<tr><td>${m.label}</td><td>${fmt(m.interest)}</td><td>${fmt(m.total)}</td></tr>`).join('')}</tbody>
+    </table></div></div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // SETTINGS
+        // ═══════════════════════════════════════════════════════
+        function loadSettings() {
+            const s = DB.settings;
+            document.getElementById('s-name').value = s.shopName || '';
+            document.getElementById('s-owner').value = s.shopOwner || '';
+            document.getElementById('s-phone').value = s.shopPhone || '';
+            document.getElementById('s-email').value = s.shopEmail || '';
+            document.getElementById('s-address').value = s.shopAddress || '';
+            document.getElementById('s-city').value = s.shopCity || '';
+            document.getElementById('s-gst').value = s.shopGST || '';
+            document.getElementById('s-license').value = s.shopLicense || '';
+            document.getElementById('s-gold22').value = s.gold22 || 6450;
+            document.getElementById('s-gold24').value = s.gold24 || 7030;
+            document.getElementById('s-minperiod').value = s.minPeriod || 1;
+            document.getElementById('s-overdue-days').value = s.overdueThreshold || 0;
+            renderPresets();
+        }
+
+        function renderPresets() {
+            document.getElementById('preset-list').innerHTML = DB.settings.presets.map((r, i) => `
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+      <input type="number" step="0.01" value="${r}" id="preset-${i}" style="padding:8px 12px;border:1.5px solid var(--c-border);border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;width:120px">
+      <span style="color:var(--c-muted);font-size:13px">% per month</span>
+      <button class="btn btn-red btn-sm btn-icon" onclick="removePreset(${i})">✕</button>
+    </div>`).join('');
+        }
+
+        function addPreset() { DB.settings.presets.push(1.00); renderPresets(); }
+        function removePreset(i) { DB.settings.presets.splice(i, 1); renderPresets(); }
+
+        function saveSettings() {
+            const s = DB.settings;
+            s.shopName = document.getElementById('s-name').value;
+            s.shopOwner = document.getElementById('s-owner').value;
+            s.shopPhone = document.getElementById('s-phone').value;
+            s.shopEmail = document.getElementById('s-email').value;
+            s.shopAddress = document.getElementById('s-address').value;
+            s.shopCity = document.getElementById('s-city').value;
+            s.shopGST = document.getElementById('s-gst').value;
+            s.shopLicense = document.getElementById('s-license').value;
+            s.gold22 = parseFloat(document.getElementById('s-gold22').value) || 6450;
+            s.gold24 = parseFloat(document.getElementById('s-gold24').value) || 7030;
+            s.minPeriod = parseInt(document.getElementById('s-minperiod').value) || 1;
+            s.overdueThreshold = parseInt(document.getElementById('s-overdue-days').value) || 0;
+            s.presets = DB.settings.presets.map((_, i) => parseFloat(document.getElementById(`preset-${i}`)?.value) || 1);
+            saveDB();
+            toast('Settings saved!', 'success');
+            renderDashboard();
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // EXPORT / IMPORT
+        // ═══════════════════════════════════════════════════════
+        function exportCSV(type) {
+            let headers, data, filename;
+            if (type === 'customers') {
+                headers = ['Name', 'Mobile', 'Email', 'ID No', 'Address', 'City', 'State', 'Total Loans'];
+                data = DB.customers.map(c => [c.name, c.mobile, c.email || '', c.idNo || '', c.address || '', c.city || '', c.state || '', DB.loans.filter(l => l.customerId === c.id).length]);
+                filename = 'customers.csv';
+            } else if (type === 'loans') {
+                headers = ['Loan ID', 'Customer', 'Mobile', 'Amount', 'Rate%', 'Start Date', 'Period', 'Due Date', 'Status', 'Items', 'Notes'];
+                data = DB.loans.map(l => {
+                    const c = DB.customers.find(x => x.id === l.customerId);
+                    const items = (l.items || []).map(it => `${it.desc} ${it.weight}${it.unit} ${it.metal}`).join('; ');
+                    return [l.id, c?.name || '', c?.mobile || '', l.amount, l.interestRate, l.startDate, l.period, getDueDate(l), l.status, items, l.notes || ''];
+                });
+                filename = 'loans.csv';
+            } else if (type === 'payments') {
+                headers = ['Payment ID', 'Date', 'Loan ID', 'Customer', 'Type', 'Amount', 'Interest Part', 'Principal Part', 'Discount', 'Mode', 'Notes'];
+                data = DB.payments.map(p => {
+                    const l = DB.loans.find(x => x.id === p.loanId);
+                    const c = l ? DB.customers.find(x => x.id === l.customerId) : null;
+                    return [p.id, p.date, p.loanId, c?.name || '', p.type, p.amount, p.interestPart || 0, p.principalPart || 0, p.discount || 0, p.mode || 'Cash', p.notes || ''];
+                });
+                filename = 'payments.csv';
+            }
+            const csv = [headers, ...data].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+            dlFile(csv, filename, 'text/csv');
+            toast('Exported: ' + filename, 'success');
+        }
+
+        function exportJSON() {
+            dlFile(JSON.stringify({ ...DB, exportDate: new Date().toISOString() }, null, 2),
+                `rpb-backup-${today()}.json`, 'application/json');
+            toast('Full backup exported', 'success');
+        }
+
+        function importData() {
+            const inp = document.createElement('input');
+            inp.type = 'file'; inp.accept = '.json';
+            inp.onchange = e => {
+                const fr = new FileReader();
+                fr.onload = ev => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (confirm('Replace ALL existing data?')) {
+                            DB.customers = data.customers || [];
+                            DB.loans = data.loans || [];
+                            DB.payments = data.payments || [];
+                            DB.forfeitures = data.forfeitures || [];
+                            DB.settings = data.settings || DB.settings;
+                            DB.loanCounter = data.loanCounter || 1000;
+                            saveDB(); loadSettings(); renderDashboard();
+                            toast('Data imported successfully!', 'success');
+                        }
+                    } catch (err) { toast('Import error: ' + err.message, 'error'); }
+                };
+                fr.readAsText(e.target.files[0]);
+            };
+            inp.click();
+        }
+
+        function clearAllData() {
+            if (!confirm('⚠️ Delete ALL data permanently?')) return;
+            if (!confirm('FINAL WARNING: Cannot be undone!')) return;
+            localStorage.clear();
+            DB = {
+                customers: [], loans: [], payments: [], forfeitures: [],
+                settings: { shopName: 'Rajasekhar Pawn Brokers', shopOwner: 'Proprietor', shopPhone: '', shopEmail: '', shopAddress: '', shopCity: 'Hyderabad', shopGST: '', shopLicense: '', minPeriod: 1, overdueThreshold: 0, gold22: 6450, gold24: 7030, presets: [1, 1.5, 2] },
+                loanCounter: 1000
+            };
+            saveDB(); renderDashboard(); toast('All data cleared', 'warning');
+        }
+
+        function dlFile(content, name, type) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([content], { type }));
+            a.download = name; a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // MODALS
+        // ═══════════════════════════════════════════════════════
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        window.addEventListener('click', e => {
+            if (e.target.classList.contains('modal-overlay')) e.target.classList.remove('open');
+        });
+
+        // ═══════════════════════════════════════════════════════
+        // LIVE GOLD RATES — INDIA
+        // ═══════════════════════════════════════════════════════
+        const GOLD_CACHE_KEY = 'rpb_gold_cache';
+        let goldRates = { gold24: 0, gold22: 0, gold18: 0, silver: 0, source: '', ts: null };
+        let goldMode = localStorage.getItem('rpb_gold_mode') || 'auto';
+
+        // India gold price per gram (approximation from multiple public sources)
+        // We fetch from GoldAPI-style proxy-free method using CORS-safe endpoints
+        async function fetchLiveGoldRates(force = false) {
+            // Check cache: refresh max once per 30 min
+            const cached = JSON.parse(localStorage.getItem(GOLD_CACHE_KEY) || 'null');
+            const cacheAge = cached ? (Date.now() - new Date(cached.ts).getTime()) : Infinity;
+            if (!force && cached && cacheAge < 30 * 60 * 1000 && goldMode === 'auto') {
+                applyGoldRates(cached);
+                return;
+            }
+
+            if (goldMode === 'manual') {
+                applyGoldRates(goldRates);
+                updateGoldTicker();
+                return;
+            }
+
+            setTickerLoading(true);
+            try {
+                // Use exchangerate-api to get USD/INR, then compute from troy oz gold price
+                // Method: fetch from multiple fallback sources
+                const rates = await fetchGoldFromSources();
+                if (rates) {
+                    goldRates = { ...rates, ts: new Date().toISOString() };
+                    localStorage.setItem(GOLD_CACHE_KEY, JSON.stringify(goldRates));
+                    // Sync to DB settings
+                    DB.settings.gold22 = goldRates.gold22;
+                    DB.settings.gold24 = goldRates.gold24;
+                    DB.settings.gold18 = goldRates.gold18;
+                    DB.settings.silver = goldRates.silver;
+                    saveDB();
+                    applyGoldRates(goldRates);
+                    toast('Gold rates updated from live market!', 'success');
+                }
+            } catch (e) {
+                console.warn('Live gold fetch failed:', e);
+                useFallbackRates();
+            } finally {
+                setTickerLoading(false);
+            }
+        }
+
+        async function fetchGoldFromSources() {
+            // Try to get approximate Indian gold rates
+            // Source 1: Use a CORS-safe metal price API
+            try {
+                // Primary: metalpriceapi.com compatible endpoint via exchangerate API
+                // We'll use the well-known approximate formula:
+                // Gold price per gram INR = (XAU/USD * USD/INR) / 31.1035
+                const r1 = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+                if (r1.ok) {
+                    const d1 = await r1.json();
+                    const usdInr = d1.rates?.INR || 83.5;
+                    // Approximate gold spot — use latest known as base, adjust by INR rate
+                    // Real-time gold troy oz USD approx (fetched separately)
+                    const goldTroyOzUSD = await fetchGoldSpotUSD();
+                    if (goldTroyOzUSD) {
+                        const goldPerGramINR = (goldTroyOzUSD * usdInr) / 31.1035;
+                        // India adds making charge, GST, import duty — typically ~12-15% above spot
+                        const importFactor = 1.13;
+                        const g24 = Math.round(goldPerGramINR * importFactor);
+                        const g22 = Math.round(g24 * 22 / 24);
+                        const g18 = Math.round(g24 * 18 / 24);
+                        const silverTroyOzUSD = await fetchSilverSpotUSD();
+                        const silverPerGramINR = silverTroyOzUSD ? Math.round((silverTroyOzUSD * usdInr * 1.1) / 31.1035) : 95;
+                        return { gold24: g24, gold22: g22, gold18: g18, silver: silverPerGramINR, source: 'Live Market (Spot+INR)' };
+                    }
+                }
+            } catch (e) { console.warn('Source 1 failed', e); }
+
+            // Source 2: direct metals-api style
+            try {
+                const r2 = await fetch('https://api.metals.live/v1/spot');
+                if (r2.ok) {
+                    const d2 = await r2.json();
+                    // metals.live returns array [{gold: price_per_troy_oz_usd}, ...]
+                    let goldUSD = null, silverUSD = null;
+                    (Array.isArray(d2) ? d2 : [d2]).forEach(item => {
+                        if (item.gold) goldUSD = item.gold;
+                        if (item.silver) silverUSD = item.silver;
+                    });
+                    if (goldUSD) {
+                        const usdInr = 84.0; // fallback INR rate
+                        const g24 = Math.round((goldUSD * usdInr * 1.13) / 31.1035);
+                        const g22 = Math.round(g24 * 22 / 24);
+                        const g18 = Math.round(g24 * 18 / 24);
+                        const silv = silverUSD ? Math.round((silverUSD * usdInr * 1.1) / 31.1035) : 95;
+                        return { gold24: g24, gold22: g22, gold18: g18, silver: silv, source: 'metals.live' };
+                    }
+                }
+            } catch (e) { console.warn('Source 2 failed', e); }
+
+            return null;
+        }
+
+        async function fetchGoldSpotUSD() {
+            try {
+                const r = await fetch('https://api.metals.live/v1/spot/gold');
+                if (r.ok) { const d = await r.json(); return d.price || d[0]?.gold || null; }
+            } catch (e) { }
+            // Fallback: approximate based on recent market
+            return 2650; // approx USD/troy oz fallback
+        }
+
+        async function fetchSilverSpotUSD() {
+            try {
+                const r = await fetch('https://api.metals.live/v1/spot/silver');
+                if (r.ok) { const d = await r.json(); return d.price || d[0]?.silver || null; }
+            } catch (e) { }
+            return 31; // approx USD/troy oz fallback
+        }
+
+        function useFallbackRates() {
+            // Use DB stored rates or sensible India defaults
+            const s = DB.settings;
+            goldRates = {
+                gold24: s.gold24 || 7450,
+                gold22: s.gold22 || 6830,
+                gold18: s.gold18 || 5590,
+                silver: s.silver || 92,
+                source: 'Stored/Default (fetch failed)',
+                ts: new Date().toISOString()
+            };
+            applyGoldRates(goldRates);
+            const tag = document.getElementById('gold-mode-tag');
+            if (tag) { tag.textContent = 'OFFLINE'; tag.style.background = 'var(--c-red-lt)'; tag.style.color = 'var(--c-red)'; }
+        }
+
+        function applyGoldRates(rates) {
+            goldRates = rates;
+            const fmtRate = n => '₹ ' + Number(n || 0).toLocaleString('en-IN');
+
+            // Ticker bar
+            const el22 = document.getElementById('goldRate22');
+            const el24 = document.getElementById('goldRate24');
+            const el18 = document.getElementById('goldRate18');
+            const elSilver = document.getElementById('silverRate');
+            const elTs = document.getElementById('gold-last-updated');
+
+            if (el22) el22.textContent = fmtRate(rates.gold22) + '/g';
+            if (el24) el24.textContent = fmtRate(rates.gold24) + '/g';
+            if (el18) el18.textContent = fmtRate(rates.gold18) + '/g';
+            if (elSilver) elSilver.textContent = fmtRate(rates.silver) + '/g';
+            if (elTs && rates.ts) {
+                const d = new Date(rates.ts);
+                elTs.textContent = 'Updated: ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            // Dot — green if fresh (<1hr), orange if stale
+            const dot = document.getElementById('gold-ticker-dot');
+            if (dot) {
+                const age = rates.ts ? (Date.now() - new Date(rates.ts).getTime()) / 60000 : 999;
+                dot.className = 'dot ' + (age < 60 ? 'dot-green' : 'dot-orange') + ' animate-pulse';
+            }
+
+            updateGoldTicker();
+            renderGoldRatePage();
+            estimateItemValue();
+        }
+
+        function updateGoldTicker() {
+            const tag = document.getElementById('gold-mode-tag');
+            if (!tag) return;
+            if (goldMode === 'manual') {
+                tag.textContent = 'MANUAL'; tag.style.background = 'var(--c-orange-lt)'; tag.style.color = 'var(--c-orange)';
+            } else {
+                tag.textContent = 'LIVE'; tag.style.background = 'var(--c-green-lt)'; tag.style.color = 'var(--c-green)';
+            }
+        }
+
+        function setTickerLoading(loading) {
+            const el = document.getElementById('goldRate22');
+            if (el && loading) el.textContent = 'Loading…';
+        }
+
+        function setGoldMode(mode) {
+            goldMode = mode;
+            localStorage.setItem('rpb_gold_mode', mode);
+            const manualForm = document.getElementById('manual-rate-form');
+            const modeLabel = document.getElementById('gr-mode-label');
+            if (manualForm) manualForm.style.display = mode === 'manual' ? '' : 'none';
+            if (modeLabel) {
+                modeLabel.textContent = mode === 'auto' ? 'AUTO — Live Market' : 'MANUAL — Custom Rates';
+                modeLabel.style.color = mode === 'auto' ? 'var(--c-green)' : 'var(--c-orange)';
+            }
+            if (mode === 'auto') fetchLiveGoldRates(true);
+            else {
+                // Pre-fill manual form with current rates
+                const s = DB.settings;
+                const f24 = document.getElementById('mr-gold24'); if (f24) f24.value = s.gold24 || 7030;
+                const f22 = document.getElementById('mr-gold22'); if (f22) f22.value = s.gold22 || 6450;
+                const f18 = document.getElementById('mr-gold18'); if (f18) f18.value = s.gold18 || 5270;
+                const fSilv = document.getElementById('mr-silver'); if (fSilv) fSilv.value = s.silver || 85;
+            }
+            updateGoldTicker();
+        }
+
+        function updateManualRates() {
+            if (goldMode !== 'manual') return;
+            goldRates = {
+                gold24: parseFloat(document.getElementById('mr-gold24')?.value) || 0,
+                gold22: parseFloat(document.getElementById('mr-gold22')?.value) || 0,
+                gold18: parseFloat(document.getElementById('mr-gold18')?.value) || 0,
+                silver: parseFloat(document.getElementById('mr-silver')?.value) || 0,
+                source: 'Manual Override',
+                ts: new Date().toISOString()
+            };
+            applyGoldRates(goldRates);
+        }
+
+        function saveManualRates() {
+            updateManualRates();
+            DB.settings.gold22 = goldRates.gold22;
+            DB.settings.gold24 = goldRates.gold24;
+            DB.settings.gold18 = goldRates.gold18;
+            DB.settings.silver = goldRates.silver;
+            saveDB();
+            toast('Manual rates saved!', 'success');
+        }
+
+        function renderGoldRatePage() {
+            const fmtR = n => '₹ ' + Number(n || 0).toLocaleString('en-IN');
+            const fmtTola = n => fmtR(Math.round(n * 11.6638)); // 1 tola = 11.6638g
+
+            const el = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+            el('gr-24k', fmtR(goldRates.gold24) + '/g'); el('gr-24k-tola', fmtTola(goldRates.gold24) + '/tola');
+            el('gr-22k', fmtR(goldRates.gold22) + '/g'); el('gr-22k-tola', fmtTola(goldRates.gold22) + '/tola');
+            el('gr-18k', fmtR(goldRates.gold18) + '/g'); el('gr-18k-tola', fmtTola(goldRates.gold18) + '/tola');
+            el('gr-silver', fmtR(goldRates.silver) + '/g'); el('gr-silver-kg', fmtR(goldRates.silver * 1000) + '/kg');
+
+            const modeLabel = document.getElementById('gr-mode-label');
+            if (modeLabel) {
+                modeLabel.textContent = goldMode === 'auto' ? 'AUTO — Live Market' : 'MANUAL — Custom Rates';
+                modeLabel.style.color = goldMode === 'auto' ? 'var(--c-green)' : 'var(--c-orange)';
+            }
+            const autoRadio = document.getElementById('gm-auto');
+            const manRadio = document.getElementById('gm-manual');
+            if (autoRadio) autoRadio.checked = goldMode === 'auto';
+            if (manRadio) manRadio.checked = goldMode === 'manual';
+            const manualForm = document.getElementById('manual-rate-form');
+            if (manualForm) manualForm.style.display = goldMode === 'manual' ? '' : 'none';
+
+            // Conversion table
+            const weights = [1, 2, 5, 8, 10, 11.664, 20, 50, 100];
+            const wLabels = ['1g', '2g', '5g', '8g', '10g', '1 tola', '20g', '50g', '100g'];
+            const tbody = document.getElementById('gr-conv-table');
+            if (tbody) {
+                tbody.innerHTML = weights.map((w, i) => `<tr>
+      <td><strong>${wLabels[i]}</strong></td>
+      <td>${fmtR(Math.round(goldRates.gold24 * w))}</td>
+      <td>${fmtR(Math.round(goldRates.gold22 * w))}</td>
+      <td>${fmtR(Math.round(goldRates.gold18 * w))}</td>
+      <td>${fmtR(Math.round(goldRates.silver * w))}</td>
+    </tr>`).join('');
+            }
+        }
+
+        function estimateItemValue() {
+            const metal = document.getElementById('est-metal')?.value || 'gold22';
+            const weight = parseFloat(document.getElementById('est-weight')?.value) || 0;
+            const result = document.getElementById('est-result');
+            if (!result) return;
+            if (!weight) { result.innerHTML = ''; return; }
+
+            const rateMap = { gold24: goldRates.gold24, gold22: goldRates.gold22, gold18: goldRates.gold18, silver: goldRates.silver };
+            const rate = rateMap[metal] || 0;
+            const marketValue = Math.round(rate * weight);
+            // Pawn shops typically offer 60-75% of market value
+            const loanLow = Math.round(marketValue * 0.60);
+            const loanMid = Math.round(marketValue * 0.70);
+            const loanHigh = Math.round(marketValue * 0.75);
+
+            result.innerHTML = `
+    <div style="background:var(--c-gold-lt);border:1.5px solid rgba(217,119,6,.25);border-radius:10px;padding:14px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--c-gold);margin-bottom:10px">Estimated Value</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><div style="font-size:11px;color:var(--c-muted)">Market Value</div><div style="font-size:18px;font-weight:800;color:var(--c-text)">₹ ${marketValue.toLocaleString('en-IN')}</div></div>
+        <div><div style="font-size:11px;color:var(--c-muted)">Rate Used</div><div style="font-size:13px;font-weight:700">₹ ${rate.toLocaleString('en-IN')}/g</div></div>
+      </div>
+      <div style="margin-top:12px;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--c-muted)">Suggested Loan Range (60–75%)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px">
+        <div style="background:#fff;border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:10px;color:var(--c-muted)">Conservative</div>
+          <div style="font-size:15px;font-weight:800;color:var(--c-blue)">₹ ${loanLow.toLocaleString('en-IN')}</div>
+          <div style="font-size:10px;color:var(--c-faint)">60%</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:10px;text-align:center;border:2px solid var(--c-gold)">
+          <div style="font-size:10px;color:var(--c-gold);font-weight:700">Recommended</div>
+          <div style="font-size:15px;font-weight:800;color:var(--c-gold)">₹ ${loanMid.toLocaleString('en-IN')}</div>
+          <div style="font-size:10px;color:var(--c-faint)">70%</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:10px;color:var(--c-muted)">Maximum</div>
+          <div style="font-size:15px;font-weight:800;color:var(--c-green)">₹ ${loanHigh.toLocaleString('en-IN')}</div>
+          <div style="font-size:10px;color:var(--c-faint)">75%</div>
+        </div>
+      </div>
+    </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // INTEREST CALCULATOR
+        // ═══════════════════════════════════════════════════════
+        let calcScheduleData = [];
+
+        function initCalc() {
+            const startEl = document.getElementById('calc-start');
+            if (startEl && !startEl.value) startEl.value = today();
+            // Load presets
+            const presetDiv = document.getElementById('calc-presets');
+            if (presetDiv) {
+                presetDiv.innerHTML = DB.settings.presets.map(r =>
+                    `<button class="btn btn-ghost btn-sm" onclick="document.getElementById('calc-rate').value='${r}';runCalc()">${r}%</button>`
+                ).join('');
+            }
+        }
+
+        function calcFromLoan() {
+            const loanId = prompt('Enter Loan ID (e.g. RPB1001):');
+            if (!loanId) return;
+            const l = DB.loans.find(x => x.id.toLowerCase() === loanId.toLowerCase().trim());
+            if (!l) { toast('Loan not found', 'error'); return; }
+            document.getElementById('calc-principal').value = l.amount;
+            document.getElementById('calc-rate').value = l.interestRate;
+            document.getElementById('calc-start').value = l.startDate;
+            document.getElementById('calc-period').value = l.period || 12;
+            const paidAmt = DB.payments.filter(p => p.loanId === l.id).reduce((s, p) => s + (p.interestPart || 0), 0);
+            document.getElementById('calc-paid').value = paidAmt;
+            runCalc();
+            toast('Loaded from Loan ' + l.id, 'info');
+        }
+
+        function clearCalc() {
+            ['calc-principal', 'calc-rate', 'calc-period', 'calc-paid', 'calc-upTo'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = '';
+            });
+            document.getElementById('calc-start').value = today();
+            document.getElementById('calc-period').value = '12';
+            document.getElementById('calc-paid').value = '0';
+            document.getElementById('calc-summary').innerHTML = '<div style="text-align:center;color:var(--c-faint);padding:30px 0">Enter loan details to see results</div>';
+            document.getElementById('calc-schedule-tbody').innerHTML = '';
+            calcScheduleData = [];
+        }
+
+        function runCalc() {
+            const principal = parseFloat(document.getElementById('calc-principal')?.value) || 0;
+            const rate = parseFloat(document.getElementById('calc-rate')?.value) || 0;
+            const startDate = document.getElementById('calc-start')?.value;
+            const period = parseInt(document.getElementById('calc-period')?.value) || 12;
+            const method = document.getElementById('calc-method')?.value || 'simple';
+            const alreadyPaid = parseFloat(document.getElementById('calc-paid')?.value) || 0;
+            const upToDate = document.getElementById('calc-upTo')?.value;
+
+            if (!principal || !rate || !startDate) return;
+
+            const start = new Date(startDate);
+            const endDate = upToDate ? new Date(upToDate) : (() => { const d = new Date(start); d.setMonth(d.getMonth() + period); return d; })();
+
+            // Calculate months from start to end
+            const totalMonths = Math.max(1, Math.ceil((endDate - start) / (1000 * 60 * 60 * 24 * 30.44)));
+
+            let schedule = [];
+            let cumInterest = 0;
+
+            if (method === 'simple') {
+                for (let m = 1; m <= totalMonths; m++) {
+                    const mDate = new Date(start);
+                    mDate.setMonth(mDate.getMonth() + m);
+                    const monthInterest = principal * (rate / 100);
+                    cumInterest += monthInterest;
+                    schedule.push({
+                        month: m,
+                        date: mDate.toISOString().split('T')[0],
+                        opening: principal,
+                        monthInterest: monthInterest,
+                        cumInterest: cumInterest,
+                        totalOutstanding: principal + cumInterest,
+                        isPast: mDate <= new Date()
+                    });
+                }
+            } else if (method === 'compound') {
+                let balance = principal;
+                for (let m = 1; m <= totalMonths; m++) {
+                    const mDate = new Date(start);
+                    mDate.setMonth(mDate.getMonth() + m);
+                    const monthInterest = balance * (rate / 100);
+                    balance += monthInterest;
+                    cumInterest += monthInterest;
+                    schedule.push({
+                        month: m,
+                        date: mDate.toISOString().split('T')[0],
+                        opening: balance - monthInterest,
+                        monthInterest: monthInterest,
+                        cumInterest: cumInterest,
+                        totalOutstanding: balance,
+                        isPast: mDate <= new Date()
+                    });
+                }
+            } else if (method === 'reducing') {
+                const monthlyPrincipal = principal / totalMonths;
+                let remaining = principal;
+                for (let m = 1; m <= totalMonths; m++) {
+                    const mDate = new Date(start);
+                    mDate.setMonth(mDate.getMonth() + m);
+                    const monthInterest = remaining * (rate / 100);
+                    cumInterest += monthInterest;
+                    const opening = remaining;
+                    remaining -= monthlyPrincipal;
+                    schedule.push({
+                        month: m,
+                        date: mDate.toISOString().split('T')[0],
+                        opening: opening,
+                        monthInterest: monthInterest,
+                        cumInterest: cumInterest,
+                        totalOutstanding: remaining + cumInterest,
+                        isPast: mDate <= new Date()
+                    });
+                }
+            }
+
+            calcScheduleData = schedule;
+
+            const totalInterest = schedule.reduce((s, r) => s + r.monthInterest, 0);
+            const netInterest = Math.max(0, totalInterest - alreadyPaid);
+            const totalPayable = principal + netInterest;
+            const effectiveRate = (totalInterest / principal) * 100;
+            const annualRate = rate * 12;
+
+            // Summary
+            document.getElementById('calc-summary').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div style="background:var(--c-blue-xlt);padding:14px;border-radius:10px">
+        <div style="font-size:10px;color:var(--c-muted);font-weight:700;text-transform:uppercase;margin-bottom:4px">Principal Amount</div>
+        <div style="font-size:22px;font-weight:800;color:var(--c-blue);font-family:monospace">₹ ${principal.toLocaleString('en-IN')}</div>
+      </div>
+      <div style="background:var(--c-red-lt);padding:14px;border-radius:10px">
+        <div style="font-size:10px;color:var(--c-muted);font-weight:700;text-transform:uppercase;margin-bottom:4px">Total Interest (${totalMonths} mo)</div>
+        <div style="font-size:22px;font-weight:800;color:var(--c-red);font-family:monospace">₹ ${Math.round(totalInterest).toLocaleString('en-IN')}</div>
+      </div>
+      <div style="background:var(--c-orange-lt);padding:14px;border-radius:10px">
+        <div style="font-size:10px;color:var(--c-muted);font-weight:700;text-transform:uppercase;margin-bottom:4px">Already Paid</div>
+        <div style="font-size:22px;font-weight:800;color:var(--c-orange);font-family:monospace">₹ ${alreadyPaid.toLocaleString('en-IN')}</div>
+      </div>
+      <div style="background:var(--c-green-lt);padding:14px;border-radius:10px">
+        <div style="font-size:10px;color:var(--c-muted);font-weight:700;text-transform:uppercase;margin-bottom:4px">Balance Interest Due</div>
+        <div style="font-size:22px;font-weight:800;color:var(--c-green);font-family:monospace">₹ ${Math.round(netInterest).toLocaleString('en-IN')}</div>
+      </div>
+    </div>
+    <div style="background:linear-gradient(135deg,var(--c-navy),var(--c-blue));padding:18px;border-radius:12px;color:#fff;margin-bottom:14px">
+      <div style="font-size:11px;opacity:.7;text-transform:uppercase;font-weight:700;margin-bottom:6px">TOTAL AMOUNT PAYABLE (Principal + Net Interest)</div>
+      <div style="font-size:32px;font-weight:800;font-family:monospace">₹ ${Math.round(totalPayable).toLocaleString('en-IN')}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font-size:12.5px">
+      <div style="background:var(--c-bg);padding:12px;border-radius:8px;text-align:center">
+        <div style="color:var(--c-muted);font-size:10px;font-weight:700;text-transform:uppercase">Monthly Rate</div>
+        <div style="font-size:16px;font-weight:800;color:var(--c-blue)">${rate}%</div>
+      </div>
+      <div style="background:var(--c-bg);padding:12px;border-radius:8px;text-align:center">
+        <div style="color:var(--c-muted);font-size:10px;font-weight:700;text-transform:uppercase">Annual Rate</div>
+        <div style="font-size:16px;font-weight:800;color:var(--c-orange)">${annualRate.toFixed(2)}%</div>
+      </div>
+      <div style="background:var(--c-bg);padding:12px;border-radius:8px;text-align:center">
+        <div style="color:var(--c-muted);font-size:10px;font-weight:700;text-transform:uppercase">Effective Return</div>
+        <div style="font-size:16px;font-weight:800;color:var(--c-green)">${effectiveRate.toFixed(2)}%</div>
+      </div>
+      <div style="background:var(--c-bg);padding:12px;border-radius:8px;text-align:center">
+        <div style="color:var(--c-muted);font-size:10px;font-weight:700;text-transform:uppercase">Per Month</div>
+        <div style="font-size:16px;font-weight:800;color:var(--c-text)">₹ ${Math.round(principal * rate / 100).toLocaleString('en-IN')}</div>
+      </div>
+      <div style="background:var(--c-bg);padding:12px;border-radius:8px;text-align:center">
+        <div style="color:var(--c-muted);font-size:10px;font-weight:700;text-transform:uppercase">Method</div>
+        <div style="font-size:13px;font-weight:800;color:var(--c-text);text-transform:capitalize">${method}</div>
+      </div>
+      <div style="background:var(--c-bg);padding:12px;border-radius:8px;text-align:center">
+        <div style="color:var(--c-muted);font-size:10px;font-weight:700;text-transform:uppercase">Duration</div>
+        <div style="font-size:16px;font-weight:800;color:var(--c-text)">${totalMonths} mo</div>
+      </div>
+    </div>
+    <div style="margin-top:14px;background:var(--c-gold-lt);border:1px solid rgba(217,119,6,.3);border-radius:8px;padding:12px;font-size:12.5px;color:var(--c-gold)">
+      <strong>💡 Tip:</strong> Per ₹1,000 lent at ${rate}%/month = ₹${rate * 10}/month interest. Over ${totalMonths} months = ₹${(rate * 10 * totalMonths).toLocaleString('en-IN')} interest per ₹1,000.
+    </div>
+  `;
+
+            // Render schedule table
+            const now = new Date();
+            document.getElementById('calc-schedule-tbody').innerHTML = schedule.map(row => {
+                const isPast = new Date(row.date) <= now;
+                const isCurrent = !isPast && schedule.findIndex(r => new Date(r.date) > now) === schedule.indexOf(row);
+                return `<tr style="${isCurrent ? 'background:var(--c-gold-lt);font-weight:700' : isPast ? 'opacity:.7' : ''}">
+      <td style="font-weight:700">Month ${row.month}</td>
+      <td>${fmtD(row.date)}</td>
+      <td>₹ ${Math.round(row.opening).toLocaleString('en-IN')}</td>
+      <td style="color:var(--c-red);font-weight:700">₹ ${Math.round(row.monthInterest).toLocaleString('en-IN')}</td>
+      <td>₹ ${Math.round(row.cumInterest).toLocaleString('en-IN')}</td>
+      <td style="font-weight:800;color:var(--c-blue)">₹ ${Math.round(row.totalOutstanding).toLocaleString('en-IN')}</td>
+      <td>${isPast ? '<span class="pill pill-closed">Past</span>' : isCurrent ? '<span class="pill pill-warn">Current</span>' : '<span class="pill pill-active">Future</span>'}</td>
+    </tr>`;
+            }).join('');
+        }
+
+        function exportCalcSchedule() {
+            if (!calcScheduleData.length) { toast('Run a calculation first', 'warning'); return; }
+            const headers = ['Month', 'Date', 'Opening Balance', 'Monthly Interest', 'Cumulative Interest', 'Total Outstanding'];
+            const rows = calcScheduleData.map(r => [r.month, r.date, Math.round(r.opening), Math.round(r.monthInterest), Math.round(r.cumInterest), Math.round(r.totalOutstanding)]);
+            const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+            dlFile(csv, 'interest-schedule.csv', 'text/csv');
+            toast('Schedule exported', 'success');
+        }
+
+        function shareCalcWhatsApp() {
+            if (!calcScheduleData.length) { toast('Run a calculation first', 'warning'); return; }
+            const p = parseFloat(document.getElementById('calc-principal')?.value) || 0;
+            const r = parseFloat(document.getElementById('calc-rate')?.value) || 0;
+            const first = calcScheduleData[0];
+            const last = calcScheduleData[calcScheduleData.length - 1];
+            const total = calcScheduleData.reduce((s, x) => s + x.monthInterest, 0);
+            const msg = `📊 *Interest Calculation — ${DB.settings.shopName}*\n\nPrincipal: ₹${p.toLocaleString('en-IN')}\nRate: ${r}% per month (${r * 12}% p.a.)\nPeriod: ${calcScheduleData.length} months\n\nMonthly Interest: ₹${Math.round(first.monthInterest).toLocaleString('en-IN')}\nTotal Interest: ₹${Math.round(total).toLocaleString('en-IN')}\nTotal Payable: ₹${Math.round(last.totalOutstanding).toLocaleString('en-IN')}\n\n📞 ${DB.settings.shopPhone || ''}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // INIT
+        // ═══════════════════════════════════════════════════════
+        document.getElementById('l-date').value = today();
+        document.getElementById('p-date').value = today();
+        document.getElementById('bill-date').value = today();
+        document.getElementById('forf-date').value = today();
+        const nowMonth = new Date().toISOString().slice(0, 7);
+        document.getElementById('rep-month').value = nowMonth;
+        document.getElementById('rep-year').value = new Date().getFullYear();
+        renderDashboard();
+        loadRatePresets();
+
+        // Fetch live gold rates on startup
+        setTimeout(() => fetchLiveGoldRates(false), 800);
+        // Auto-refresh every 30 minutes
+        setInterval(() => fetchLiveGoldRates(false), 30 * 60 * 1000);
+    </script>
+</body>
+
+</html>
